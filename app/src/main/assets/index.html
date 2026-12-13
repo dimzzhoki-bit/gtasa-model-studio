@@ -29,51 +29,65 @@
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GTA SA Model Studio</title>
+<title>GTA SA Model Studio 2</title>
 <style>
-:root{color-scheme:dark;--bg:#090d12;--panel:#111820;--panel2:#17212b;--line:#25323d;--t:#edf3f7;--m:#91a1ae;--a:#f2a900;--a2:#ffcf4a;--green:#67e8a5;--shadow:0 14px 36px #0005}
+:root{color-scheme:dark;--bg:#17191c;--panel:#222529;--panel2:#2b2f34;--line:#383d43;--t:#e7e9eb;--m:#a1a7ad;--a:#e59b2f;--a2:#ffc15c;--green:#67d89b}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -18%,#243442 0,transparent 54%),var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:980px;margin:0 auto}
-.appbar{display:flex;align-items:center;gap:12px;padding:18px 16px 14px}
-.brandmark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--a2),#e87817);color:#101318;font-size:22px;font-weight:900;box-shadow:0 5px 20px #f2a90040}
-.brandcopy{min-width:0;flex:1}
-.brandcopy strong{display:block;font-size:16px;letter-spacing:.04em}
-.brandcopy small{display:block;color:var(--m);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-.status-pill{border:1px solid #67e8a555;border-radius:999px;color:var(--green);padding:5px 9px;font-size:10px;font-weight:800;letter-spacing:.08em}
-#cv{width:calc(100% - 24px);height:38vh;min-height:220px;max-height:460px;display:block;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#202c36,#090d12 76%);border:1px solid #293844;border-radius:18px;margin:0 12px 14px;box-shadow:inset 0 0 35px #0008,var(--shadow)}
-.pn{background:linear-gradient(145deg,#151e27,#10161d);border:1px solid var(--line);margin:10px 12px;padding:15px;border-radius:16px;box-shadow:var(--shadow)}
-h3{margin:0 0 12px;font-size:12px;color:var(--a2);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-button,select,input[type=text],input[type=number]{font:inherit;color:var(--t);background:#0b1117;border:1px solid #34434f;border-radius:10px;padding:9px 12px;min-height:42px;outline:none}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--t);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.editorbar{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#202327;border-bottom:1px solid #3a3f45}
+.brandmark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:5px;background:linear-gradient(145deg,#ffc15c,#be741e);color:#17191c;font-size:19px;font-weight:900}
+.brandcopy{flex:none;min-width:148px}
+.brandcopy strong{display:block;font-size:12px;letter-spacing:.06em}
+.brandcopy small{display:block;color:var(--m);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.editor-nav{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.editor-nav::-webkit-scrollbar{display:none}
+.editor-nav a{flex:none;text-decoration:none;color:#b8bec4;background:#2b2f34;border:1px solid #41464c;border-radius:4px;padding:6px 8px;font-size:9px;font-weight:800;letter-spacing:.04em}
+.editor-nav a:active,.editor-nav a:focus{color:#fff;border-color:var(--a)}
+.status-pill{flex:none;border:1px solid #67d89b55;border-radius:3px;color:var(--green);padding:4px 7px;font-size:9px;font-weight:800;letter-spacing:.07em}
+.editor-shell{height:calc(100dvh - 56px);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,38vw);gap:1px;background:#101214}
+.viewport-pane{min-width:0;min-height:0;display:flex;flex-direction:column;background:#191c20}
+.viewport-head,.viewport-foot{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#222529;border-bottom:1px solid #353a40;color:#afb5bb;font-size:10px;font-weight:800;letter-spacing:.08em}
+.viewport-head span:last-child,.viewport-foot span:last-child{color:#828a91;font-size:9px}
+.viewport-canvas{position:relative;flex:1;min-height:0;background-color:#171a1e;background-image:linear-gradient(#25292d 1px,transparent 1px),linear-gradient(90deg,#25292d 1px,transparent 1px);background-size:32px 32px}
+#cv{width:100%;height:100%;min-height:0;display:block;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#30353a,#171a1e 76%);margin:0}
+.viewport-foot{border-top:1px solid #353a40;border-bottom:0}
+.inspector{min-width:0;min-height:0;overflow:auto;background:#1a1d21;overscroll-behavior:contain;scrollbar-color:#555b61 #222529;scrollbar-width:thin}
+.pn{background:#24282d;border:1px solid #373c42;margin:7px;padding:10px;border-radius:5px}
+h3{margin:0 0 9px;font-size:10px;color:var(--a2);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+button,select,input[type=text],input[type=number]{font:inherit;color:var(--t);background:#171a1e;border:1px solid #42484f;border-radius:4px;padding:7px 9px;min-height:36px;outline:none}
 button{font-weight:700;transition:transform .15s ease,border-color .15s ease,filter .15s ease}
 button:active{transform:scale(.98)}
-button:hover{border-color:#71808b;filter:brightness(1.08)}
-button.pri{background:linear-gradient(135deg,#ffc93d,#e88b12);color:#17130a;border:0;box-shadow:0 5px 18px #f2a90024}
+button:hover{border-color:#8b9298;filter:brightness(1.08)}
+button.pri{background:linear-gradient(135deg,#ffc15c,#d88725);color:#1b1711;border:0}
 select{max-width:100%}
 input[type=checkbox]{accent-color:var(--a);width:17px;height:17px;vertical-align:middle}
 input[type=range]{accent-color:var(--a);min-height:24px}
 input:focus,select:focus,button:focus-visible{border-color:var(--a2);box-shadow:0 0 0 3px #f2a90025}
-.r{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.r label{color:#c6d0d8;font-size:13px}
+.r{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:7px 0}
+.r label{color:#c6cbd0;font-size:11px}
 details>summary{cursor:pointer;list-style:none}
 details>summary::-webkit-details-marker{display:none}
 details>summary:after{content:"＋";float:right;color:var(--a2);font-size:16px}
 details[open]>summary:after{content:"−"}
-.mat{border-top:1px solid var(--line);padding:10px 0}.mat b{word-break:break-all}
+.mat{border-top:1px solid #383d43;padding:9px 0}.mat b{word-break:break-all}
 #log,#allLog,#uvlog,#lbLog,#bnLog,#btLog,#rlog,#ylog{font-size:12px;color:var(--m);white-space:pre-wrap;line-height:1.55}
 progress{height:9px;border:0;border-radius:99px;overflow:hidden;background:#26313b}
 progress::-webkit-progress-bar{background:#26313b}
-progress::-webkit-progress-value{background:linear-gradient(90deg,#e88b12,#ffcf4a);border-radius:99px}
-#uvc{border:1px solid var(--line)}
-@media(max-width:520px){.appbar{padding:14px 13px 10px}.pn{margin:8px 10px;padding:13px;border-radius:14px}#cv{width:calc(100% - 20px);margin:0 10px 12px;height:34vh;min-height:190px}.status-pill{font-size:9px;padding:4px 7px}.r{gap:7px}.r>*{max-width:100%}}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#ce8129,#ffc15c);border-radius:99px}
+#uvc{border:1px solid #41464c}
+@media(max-width:720px){.editorbar{gap:6px;padding:0 7px}.brandcopy{min-width:115px}.brandcopy strong{font-size:10px}.editor-nav{gap:3px}.editor-nav a{padding:6px;font-size:8px}.editor-shell{grid-template-columns:minmax(0,1fr) minmax(290px,44vw)}.pn{margin:5px;padding:8px}}
+@media(max-height:420px) and (orientation:landscape){.editorbar{height:48px}.editor-shell{height:calc(100dvh - 48px)}.viewport-head,.viewport-foot{height:27px}.pn{margin:4px;padding:7px}.r{margin:5px 0}}
 </style></head><body>
-<header class="appbar"><div class="brandmark">M</div><div class="brandcopy"><strong>MODEL STUDIO</strong><small>Vehicle Workshop · San Andreas</small></div><span class="status-pill">● READY</span></header>
-<canvas id="cv"></canvas>
-<div class="pn"><h3>1. IMPOR</h3>
+<header class="editorbar"><div class="brandmark">M</div><div class="brandcopy"><strong>GTA SA MODEL STUDIO</strong><small>Vehicle Editor · v2.0</small></div><nav class="editor-nav" aria-label="Panel editor"><a href="#panel-import">MODEL</a><a href="#panel-uv">UV</a><a href="#panel-doors">DOORS</a><a href="#panel-export">EXPORT</a><a href="#panel-rpf">RPF</a><a href="#panel-ytd">YTD</a></nav><span class="status-pill">● READY</span></header>
+<div class="editor-shell">
+<main class="viewport-pane"><div class="viewport-head"><span>3D VIEWPORT</span><span>MODEL PREVIEW</span></div><div class="viewport-canvas"><canvas id="cv"></canvas></div><div class="viewport-foot"><span>GTA SAN ANDREAS · MODEL WORKSPACE</span><span>PREVIEW</span></div></main>
+<aside class="inspector" aria-label="Model editor tools">
+<div class="pn" id="panel-import"><h3>01 · IMPORT MODEL</h3>
 <div class="r"><button class="pri" id="bOpen">Pilih OBJ / DFF + MTL + gambar</button></div>
 <input id="fIn" type="file" multiple accept=".obj,.mtl,.dff,image/*" hidden>
 <div id="log">Pilih file .obj atau .dff (boleh sekaligus .mtl dan tekstur PNG/JPG). Untuk memperbaiki UV DFF, pilih file .dff.</div></div>
-<details class="pn"><summary style="font-weight:600;color:var(--m);font-size:14px">Pengaturan lanjutan (skala, per material)</summary>
+<details class="pn" id="panel-settings"><summary style="font-weight:600;color:var(--m);font-size:12px">Pengaturan lanjutan (skala, per material)</summary>
 <div class="r"><label>Skala <input id="sc" type="number" value="1" step="any" style="width:90px"></label>
 <label>Nama frame <input id="fn" type="text" value="model" style="width:120px"></label></div>
 <div class="r"><label><input type="checkbox" id="yz"> Y-up → Z-up</label>
@@ -81,12 +95,12 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#e88b12,#ffcf4
 <div class="r"><button id="rz">Putar Z 90°</button><button id="fit">Reset kamera</button>
 <label>Maks tekstur <select id="mx"><option>64</option><option>128</option><option selected>256</option><option>512</option></select></label></div>
 <div id="mats"></div></details>
-<div class="pn"><h3>⬇ UNDUH SEMUA HASIL (1 ZIP)</h3>
+<div class="pn" id="panel-batch"><h3>⬇ UNDUH SEMUA HASIL (1 ZIP)</h3>
 <div class="r"><button class="pri" id="bAll" style="flex:1;min-height:50px">⬇ Proses &amp; unduh semua</button></div>
 <div class="r"><label><input type="checkbox" id="allTpl" checked> UV template otomatis</label><label><input type="checkbox" id="allPng" checked> PNG 4096</label><label><input type="checkbox" id="allObj" checked> OBJ template</label><label><input type="checkbox" id="allTxd" checked> TXD</label></div>
 <progress id="allP" value="0" max="100" style="width:100%"></progress>
 <div id="allLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">DFF (dengan pintu Lambo), UV template, PNG, OBJ, dan TXD diproses bertahap lalu dikemas dalam satu ZIP. Layar dijaga tetap menyala selama proses.</div></div>
-<div class="pn"><h3>2. PERBAIKI UV</h3>
+<div class="pn" id="panel-uv"><h3>02 · UV WORKSPACE</h3>
 <div class="r"><button class="pri" id="bTpl" style="flex:1;min-height:50px">🚗 Buat UV template (_remap &amp; kaca)</button></div>
 <div class="r"><label>Pembersihan garis/titik <select id="tplClean"><option value="0">Ringan</option><option value="1">Sedang</option><option value="2">Kuat</option><option value="3">Maksimal</option><option value="4" selected>Ekstrem (hanya panel body utama)</option></select></label></div>
 <div class="r"><label><input type="checkbox" id="tplCtr" checked> Sisi kiri &amp; kanan menghadap ke tengah (atap dekat tampak atas, bagian depan sama-sama ke kiri)</label></div>
@@ -99,7 +113,7 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#e88b12,#ffcf4
 <div class="r"><label>Lihat UV <select id="uvsel"></select></label><select id="uvw"><option value="new">Hasil</option><option value="old">Asli</option></select></div>
 <canvas id="uvc" width="420" height="420" style="width:100%;max-width:420px;aspect-ratio:1;background:#000;border-radius:8px"></canvas>
 <div id="uvlog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file OBJ/DFF di atas, lalu ketuk Buat UV template. Hanya material yang NAMANYA BERAKHIRAN _remap, _winstick, _winds, _windows yang diubah; material lain tidak disentuh.</div></div>
-<div class="pn"><h3>🚪 PINTU LAMBO (otomatis untuk semua DFF)</h3>
+<div class="pn" id="panel-doors"><h3>03 · DOOR RIG</h3>
 <div class="r"><label><input type="checkbox" id="lbOn" checked> Ubah pintu jadi Lambo saat Simpan DFF</label></div>
 <div class="r"><label>Model <select id="lbStyle"><option value="std">Kembalikan ke pintu standar (tanpa Lambo)</option><option value="scissor" selected>Model 1: Lambo gunting (naik lurus)</option><option value="tilt">Model 2: Lambo vertikal miring keluar (seperti gambar)</option><option value="gull">Model 3: Gullwing (buka dari samping, naik ke atas)</option><option value="swan">Model 4: Swan door (naik sambil membuka keluar)</option><option value="bfly">Model 5: Butterfly door (engsel tiang A, naik ke atas-luar)</option></select></label></div>
 <div class="r"><label style="flex:1">Kemiringan sumbu (Model 2/4/5): <b id="lbTiltV">20</b>° <input type="range" id="lbTilt" min="0" max="40" value="20" style="width:100%"></label></div>
@@ -107,29 +121,30 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#e88b12,#ffcf4
 <div class="r"><label>Engsel <select id="lbHinge"><option value="auto" selected>Otomatis</option><option value="orig">Posisi dummy asli</option><option value="front">Tepi depan pintu</option></select></label><label><input type="checkbox" id="lbFlip"> Balik arah angkat</label></div>
 <div class="r"><label style="flex:1">Preview buka pintu <input type="range" id="doorAng" min="0" max="70" value="0" style="width:100%"></label></div>
 <div id="lbLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: pintu terdeteksi dan disiapkan otomatis.</div></div>
-<div class="pn"><h3>🔧 KAP MESIN (BONNET) TERBALIK</h3>
+<div class="pn"><h3>HOOD / BONNET</h3>
 <div class="r"><label><input type="checkbox" id="bnOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
 <div class="r"><label>Mode <select id="bnMode"><option value="rev" selected>Terbalik (engsel di depan, kap naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
 <div class="r"><label style="flex:1">Preview buka <input type="range" id="bnAng" min="0" max="70" value="0" style="width:100%"></label></div>
 <div id="bnLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
-<div class="pn"><h3>🧳 BAGASI (BOOT) TERBALIK</h3>
+<div class="pn"><h3>TRUNK / BOOT</h3>
 <div class="r"><label><input type="checkbox" id="btOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
 <div class="r"><label>Mode <select id="btMode"><option value="rev" selected>Terbalik (engsel di belakang, bagasi naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
 <div class="r"><label style="flex:1">Preview buka <input type="range" id="btAng" min="0" max="70" value="0" style="width:100%"></label></div>
 <div id="btLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
-<div class="pn"><h3>3. EKSPOR (GTA San Andreas)</h3>
+<div class="pn" id="panel-export"><h3>04 · EXPORT / GTA SA</h3>
 <div class="r"><button class="pri" id="eD">Simpan DFF</button><button class="pri" id="eT">Simpan TXD</button><button class="pri" id="eB">Keduanya</button></div></div>
-<div class="pn"><h3>4. RPF → YFT / YTD</h3>
+<div class="pn" id="panel-rpf"><h3>05 · RPF → YFT / YTD</h3>
 <div class="r"><button class="pri" id="bRpf">Pilih file .rpf</button></div><input id="rpfIn" type="file" hidden>
 <div id="rlog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Hanya RPF tanpa enkripsi (OPEN) yang bisa dibuka. RPF asli GTA V terenkripsi dan tidak didukung.</div>
 <div id="rlist"></div>
 <div class="r"><label><input type="checkbox" id="rConv" checked> Ubah YTD → TXD saat ekstrak</label></div>
 <div class="r"><button id="rAll">Pilih/batal semua</button><button class="pri" id="rGo">Ekstrak ke ZIP</button></div></div>
-<div class="pn"><h3>5. YTD → TXD (GTA SA)</h3>
+<div class="pn" id="panel-ytd"><h3>06 · YTD → TXD</h3>
 <div class="r"><button class="pri" id="bYtd">Pilih file .ytd</button><label>Maks tekstur <select id="ym"><option>128</option><option>256</option><option selected>512</option><option>1024</option><option value="0">Asli</option></select></label></div>
 <div class="r"><label><input type="checkbox" id="yx" checked> Lewati normal/specular map (_nrm, _spec, dll)</label></div>
 <input id="ytdIn" type="file" multiple hidden>
 <div id="ylog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Nama tekstur dipertahankan dari YTD.</div></div>
+ </aside></div>
 <script>
 // ===================== INTI KONVERSI (diuji di Node) =====================
 const RW=0x1803FFFF;
