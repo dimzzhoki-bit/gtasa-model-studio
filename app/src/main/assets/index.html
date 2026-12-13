@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<script>
+/* Jembatan unduhan untuk aplikasi Android: link download blob -> folder Download */
+(function(){
+  if(!window.AndroidSave) return;
+  var origClick = HTMLAnchorElement.prototype.click;
+  function toB64(u8){var s='',i,CH=0x8000;for(i=0;i<u8.length;i+=CH){s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));}return btoa(s);}
+  async function saveBlobUrl(url,name){
+    try{
+      var blob=await (await fetch(url)).blob();
+      var buf=new Uint8Array(await blob.arrayBuffer());
+      if(!AndroidSave.begin(name||'hasil.bin',blob.type||'application/octet-stream'))return;
+      var STEP=3*256*1024; /* kelipatan 3 byte agar base64 tidak bergeser */
+      for(var o=0;o<buf.length;o+=STEP){
+        if(!AndroidSave.chunk(toB64(buf.subarray(o,Math.min(o+STEP,buf.length)))))return;
+      }
+      AndroidSave.end();
+    }catch(e){alert('Gagal menyimpan: '+(e&&e.message||e));}
+  }
+  HTMLAnchorElement.prototype.click=function(){
+    if(this.hasAttribute('download') && /^(blob:|data:)/.test(this.href)){
+      saveBlobUrl(this.href,this.getAttribute('download'));
+      return;
+    }
+    return origClick.apply(this,arguments);
+  };
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GTA SA Model Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#111820;--panel2:#17212b;--line:#25323d;--t:#edf3f7;--m:#91a1ae;--a:#f2a900;--a2:#ffcf4a;--green:#67e8a5;--shadow:0 14px 36px #0005}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -18%,#243442 0,transparent 54%),var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);max-width:980px;margin:0 auto}
+.appbar{display:flex;align-items:center;gap:12px;padding:18px 16px 14px}
+.brandmark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--a2),#e87817);color:#101318;font-size:22px;font-weight:900;box-shadow:0 5px 20px #f2a90040}
+.brandcopy{min-width:0;flex:1}
+.brandcopy strong{display:block;font-size:16px;letter-spacing:.04em}
+.brandcopy small{display:block;color:var(--m);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.status-pill{border:1px solid #67e8a555;border-radius:999px;color:var(--green);padding:5px 9px;font-size:10px;font-weight:800;letter-spacing:.08em}
+#cv{width:calc(100% - 24px);height:38vh;min-height:220px;max-height:460px;display:block;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#202c36,#090d12 76%);border:1px solid #293844;border-radius:18px;margin:0 12px 14px;box-shadow:inset 0 0 35px #0008,var(--shadow)}
+.pn{background:linear-gradient(145deg,#151e27,#10161d);border:1px solid var(--line);margin:10px 12px;padding:15px;border-radius:16px;box-shadow:var(--shadow)}
+h3{margin:0 0 12px;font-size:12px;color:var(--a2);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+button,select,input[type=text],input[type=number]{font:inherit;color:var(--t);background:#0b1117;border:1px solid #34434f;border-radius:10px;padding:9px 12px;min-height:42px;outline:none}
+button{font-weight:700;transition:transform .15s ease,border-color .15s ease,filter .15s ease}
+button:active{transform:scale(.98)}
+button:hover{border-color:#71808b;filter:brightness(1.08)}
+button.pri{background:linear-gradient(135deg,#ffc93d,#e88b12);color:#17130a;border:0;box-shadow:0 5px 18px #f2a90024}
+select{max-width:100%}
+input[type=checkbox]{accent-color:var(--a);width:17px;height:17px;vertical-align:middle}
+input[type=range]{accent-color:var(--a);min-height:24px}
+input:focus,select:focus,button:focus-visible{border-color:var(--a2);box-shadow:0 0 0 3px #f2a90025}
+.r{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.r label{color:#c6d0d8;font-size:13px}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary:after{content:"＋";float:right;color:var(--a2);font-size:16px}
+details[open]>summary:after{content:"−"}
+.mat{border-top:1px solid var(--line);padding:10px 0}.mat b{word-break:break-all}
+#log,#allLog,#uvlog,#lbLog,#bnLog,#btLog,#rlog,#ylog{font-size:12px;color:var(--m);white-space:pre-wrap;line-height:1.55}
+progress{height:9px;border:0;border-radius:99px;overflow:hidden;background:#26313b}
+progress::-webkit-progress-bar{background:#26313b}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#e88b12,#ffcf4a);border-radius:99px}
+#uvc{border:1px solid var(--line)}
+@media(max-width:520px){.appbar{padding:14px 13px 10px}.pn{margin:8px 10px;padding:13px;border-radius:14px}#cv{width:calc(100% - 20px);margin:0 10px 12px;height:34vh;min-height:190px}.status-pill{font-size:9px;padding:4px 7px}.r{gap:7px}.r>*{max-width:100%}}
+</style></head><body>
+<header class="appbar"><div class="brandmark">M</div><div class="brandcopy"><strong>MODEL STUDIO</strong><small>Vehicle Workshop · San Andreas</small></div><span class="status-pill">● READY</span></header>
+<canvas id="cv"></canvas>
+<div class="pn"><h3>1. IMPOR</h3>
+<div class="r"><button class="pri" id="bOpen">Pilih OBJ / DFF + MTL + gambar</button></div>
+<input id="fIn" type="file" multiple accept=".obj,.mtl,.dff,image/*" hidden>
+<div id="log">Pilih file .obj atau .dff (boleh sekaligus .mtl dan tekstur PNG/JPG). Untuk memperbaiki UV DFF, pilih file .dff.</div></div>
+<details class="pn"><summary style="font-weight:600;color:var(--m);font-size:14px">Pengaturan lanjutan (skala, per material)</summary>
+<div class="r"><label>Skala <input id="sc" type="number" value="1" step="any" style="width:90px"></label>
+<label>Nama frame <input id="fn" type="text" value="model" style="width:120px"></label></div>
+<div class="r"><label><input type="checkbox" id="yz"> Y-up → Z-up</label>
+<label><input type="checkbox" id="fv" checked> Balik V (UV)</label></div>
+<div class="r"><button id="rz">Putar Z 90°</button><button id="fit">Reset kamera</button>
+<label>Maks tekstur <select id="mx"><option>64</option><option>128</option><option selected>256</option><option>512</option></select></label></div>
+<div id="mats"></div></details>
+<div class="pn"><h3>⬇ UNDUH SEMUA HASIL (1 ZIP)</h3>
+<div class="r"><button class="pri" id="bAll" style="flex:1;min-height:50px">⬇ Proses &amp; unduh semua</button></div>
+<div class="r"><label><input type="checkbox" id="allTpl" checked> UV template otomatis</label><label><input type="checkbox" id="allPng" checked> PNG 4096</label><label><input type="checkbox" id="allObj" checked> OBJ template</label><label><input type="checkbox" id="allTxd" checked> TXD</label></div>
+<progress id="allP" value="0" max="100" style="width:100%"></progress>
+<div id="allLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">DFF (dengan pintu Lambo), UV template, PNG, OBJ, dan TXD diproses bertahap lalu dikemas dalam satu ZIP. Layar dijaga tetap menyala selama proses.</div></div>
+<div class="pn"><h3>2. PERBAIKI UV</h3>
+<div class="r"><button class="pri" id="bTpl" style="flex:1;min-height:50px">🚗 Buat UV template (_remap &amp; kaca)</button></div>
+<div class="r"><label>Pembersihan garis/titik <select id="tplClean"><option value="0">Ringan</option><option value="1">Sedang</option><option value="2">Kuat</option><option value="3">Maksimal</option><option value="4" selected>Ekstrem (hanya panel body utama)</option></select></label></div>
+<div class="r"><label><input type="checkbox" id="tplCtr" checked> Sisi kiri &amp; kanan menghadap ke tengah (atap dekat tampak atas, bagian depan sama-sama ke kiri)</label></div>
+<div class="r"><label><input type="checkbox" id="tplOuter" checked> Hanya bagian luar body &amp; kaca (buang interior, mesin, kolong)</label></div>
+<div class="r"><button class="pri" id="bTplObj" style="flex:1;min-height:46px">⬇ Simpan OBJ template</button></div>
+<div class="r"><button class="pri" id="bTplPng" style="flex:1;min-height:46px">⬇ Simpan PNG template UV 4096×4096</button></div>
+<div class="r"><label><input type="checkbox" id="tplFlip"> Balik depan↔belakang</label></div>
+<div class="r"><button id="bUvF" style="flex:1">Perbaikan umum (hanya _remap &amp; kaca)</button></div>
+<div class="r"><label>Tingkat <select id="uvlv"><option value="0">Ringan (aman)</option><option value="1" selected>Sedang</option><option value="2">Kuat (buat ulang semua yang bermasalah)</option></select></label><button id="bUvA">Analisis</button><button id="bUvR">Reset</button></div>
+<div class="r"><label>Lihat UV <select id="uvsel"></select></label><select id="uvw"><option value="new">Hasil</option><option value="old">Asli</option></select></div>
+<canvas id="uvc" width="420" height="420" style="width:100%;max-width:420px;aspect-ratio:1;background:#000;border-radius:8px"></canvas>
+<div id="uvlog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file OBJ/DFF di atas, lalu ketuk Buat UV template. Hanya material yang NAMANYA BERAKHIRAN _remap, _winstick, _winds, _windows yang diubah; material lain tidak disentuh.</div></div>
+<div class="pn"><h3>🚪 PINTU LAMBO (otomatis untuk semua DFF)</h3>
+<div class="r"><label><input type="checkbox" id="lbOn" checked> Ubah pintu jadi Lambo saat Simpan DFF</label></div>
+<div class="r"><label>Model <select id="lbStyle"><option value="std">Kembalikan ke pintu standar (tanpa Lambo)</option><option value="scissor" selected>Model 1: Lambo gunting (naik lurus)</option><option value="tilt">Model 2: Lambo vertikal miring keluar (seperti gambar)</option><option value="gull">Model 3: Gullwing (buka dari samping, naik ke atas)</option><option value="swan">Model 4: Swan door (naik sambil membuka keluar)</option><option value="bfly">Model 5: Butterfly door (engsel tiang A, naik ke atas-luar)</option></select></label></div>
+<div class="r"><label style="flex:1">Kemiringan sumbu (Model 2/4/5): <b id="lbTiltV">20</b>° <input type="range" id="lbTilt" min="0" max="40" value="20" style="width:100%"></label></div>
+<div class="r"><label style="flex:1">Rake engsel tiang A (Model 5): <b id="lbRakeV">30</b>° <input type="range" id="lbRake" min="0" max="50" value="30" style="width:100%"></label></div>
+<div class="r"><label>Engsel <select id="lbHinge"><option value="auto" selected>Otomatis</option><option value="orig">Posisi dummy asli</option><option value="front">Tepi depan pintu</option></select></label><label><input type="checkbox" id="lbFlip"> Balik arah angkat</label></div>
+<div class="r"><label style="flex:1">Preview buka pintu <input type="range" id="doorAng" min="0" max="70" value="0" style="width:100%"></label></div>
+<div id="lbLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: pintu terdeteksi dan disiapkan otomatis.</div></div>
+<div class="pn"><h3>🔧 KAP MESIN (BONNET) TERBALIK</h3>
+<div class="r"><label><input type="checkbox" id="bnOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
+<div class="r"><label>Mode <select id="bnMode"><option value="rev" selected>Terbalik (engsel di depan, kap naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
+<div class="r"><label style="flex:1">Preview buka <input type="range" id="bnAng" min="0" max="70" value="0" style="width:100%"></label></div>
+<div id="bnLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
+<div class="pn"><h3>🧳 BAGASI (BOOT) TERBALIK</h3>
+<div class="r"><label><input type="checkbox" id="btOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
+<div class="r"><label>Mode <select id="btMode"><option value="rev" selected>Terbalik (engsel di belakang, bagasi naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
+<div class="r"><label style="flex:1">Preview buka <input type="range" id="btAng" min="0" max="70" value="0" style="width:100%"></label></div>
+<div id="btLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
+<div class="pn"><h3>3. EKSPOR (GTA San Andreas)</h3>
+<div class="r"><button class="pri" id="eD">Simpan DFF</button><button class="pri" id="eT">Simpan TXD</button><button class="pri" id="eB">Keduanya</button></div></div>
+<div class="pn"><h3>4. RPF → YFT / YTD</h3>
+<div class="r"><button class="pri" id="bRpf">Pilih file .rpf</button></div><input id="rpfIn" type="file" hidden>
+<div id="rlog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Hanya RPF tanpa enkripsi (OPEN) yang bisa dibuka. RPF asli GTA V terenkripsi dan tidak didukung.</div>
+<div id="rlist"></div>
+<div class="r"><label><input type="checkbox" id="rConv" checked> Ubah YTD → TXD saat ekstrak</label></div>
+<div class="r"><button id="rAll">Pilih/batal semua</button><button class="pri" id="rGo">Ekstrak ke ZIP</button></div></div>
+<div class="pn"><h3>5. YTD → TXD (GTA SA)</h3>
+<div class="r"><button class="pri" id="bYtd">Pilih file .ytd</button><label>Maks tekstur <select id="ym"><option>128</option><option>256</option><option selected>512</option><option>1024</option><option value="0">Asli</option></select></label></div>
+<div class="r"><label><input type="checkbox" id="yx" checked> Lewati normal/specular map (_nrm, _spec, dll)</label></div>
+<input id="ytdIn" type="file" multiple hidden>
+<div id="ylog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Nama tekstur dipertahankan dari YTD.</div></div>
+<script>
+// ===================== INTI KONVERSI (diuji di Node) =====================
+const RW=0x1803FFFF;
+class B{constructor(){this.b=new Uint8Array(256);this.n=0;this.dv=new DataView(this.b.buffer)}
+ g(k){if(this.n+k>this.b.length){const nb=new Uint8Array(Math.max(this.b.length*2,this.n+k));nb.set(this.b);this.b=nb;this.dv=new DataView(nb.buffer)}}
+ u8(v){this.g(1);this.b[this.n++]=v}
+ u16(v){this.g(2);this.dv.setUint16(this.n,v,true);this.n+=2}
+ u32(v){this.g(4);this.dv.setUint32(this.n,v>>>0,true);this.n+=4}
+ i32(v){this.g(4);this.dv.setInt32(this.n,v,true);this.n+=4}
+ f32(v){this.g(4);this.dv.setFloat32(this.n,v,true);this.n+=4}
+ raw(a){this.g(a.length);this.b.set(a,this.n);this.n+=a.length}
+ get(){return this.b.slice(0,this.n)}}
+const cat=(...a)=>{const b=new B();a.forEach(x=>b.raw(x));return b.get()};
+const chunk=(t,p)=>{const b=new B();b.u32(t);b.u32(p.length);b.u32(RW);b.raw(p);return b.get()};
+const ascii=s=>Uint8Array.from([...s].map(c=>c.charCodeAt(0)&127));
+const rwStr=s=>{const a=ascii(s),n=a.length+1,pad=(4-n%4)%4,o=new Uint8Array(n+pad);o.set(a);return chunk(2,o)};
+const ext=(p=new Uint8Array(0))=>chunk(3,p);
+const clean=(n,l=23)=>{n=n.split(/[\\/]/).pop().replace(/\.[^.]*$/,'').toLowerCase().replace(/[^a-z0-9_]/g,'_');return n.slice(0,l)||'tex'};
+function parseOBJ(t){const V=[],VT=[],VN=[],groups=new Map(),mtl=[];let cur='default';
+ for(const line of t.split('\n')){const L=line.trim(),p=L.split(/\s+/);if(!p[0]||p[0][0]=='#')continue;const k=p[0];
+  if(k=='v')V.push([+p[1],+p[2],+p[3]]);else if(k=='vt')VT.push([+p[1],+(p[2]||0)]);else if(k=='vn')VN.push([+p[1],+p[2],+p[3]]);
+  else if(k=='mtllib')mtl.push(L.slice(7).trim());else if(k=='usemtl')cur=L.slice(7).trim();
+  else if(k=='f'){const ix=p.slice(1).map(tok=>{const a=tok.split('/');const r=(s,n)=>{if(!s)return -1;const i=parseInt(s);return i>0?i-1:n+i};return[r(a[0],V.length),r(a[1],VT.length),r(a[2],VN.length)]});
+   if(!groups.has(cur))groups.set(cur,[]);for(let i=1;i<ix.length-1;i++)groups.get(cur).push([ix[0],ix[i],ix[i+1]])}}
+ if(!V.length||!groups.size)throw new Error('OBJ kosong: tidak ada vertex/face');return{V,VT,VN,groups,mtl}}
+function parseMTL(t,out={}){let c=null;for(const line of t.split('\n')){const L=line.trim(),i=L.indexOf(' ');if(i<0)continue;const k=L.slice(0,i).toLowerCase(),v=L.slice(i+1).trim();
+ if(k=='newmtl')c=out[v]=out[v]||{kd:[1,1,1],tex:null,d:1};else if(c){if(k=='kd'){const a=v.split(/\s+/).map(Number);if(a.length>=3&&a.every(x=>!isNaN(x)))c.kd=a.slice(0,3)}
+ else if(k=='map_kd')c.tex=v.split(/\s+/).pop();else if(k=='d'&&!isNaN(+v))c.d=+v}}return out}
+// transformasi: skala, Y-up->Z-up, rotasi Z (langkah 90°)
+function xf(o){const s=o.scale||1,rz=((o.rz||0)%4+4)%4;return(v,isN)=>{let[x,y,z]=v;if(o.swapYZ)[x,y,z]=[x,-z,y];
+ for(let i=0;i<rz;i++)[x,y]=[-y,x];return isN?[x,y,z]:[x*s,y*s,z*s]}}
+function geometry(vs,uvs,ns,tris,mats){const nv=vs.length,nt=tris.length,b=new B();
+ b.u32(0x02|0x04|0x10|0x20|0x40);b.u32(nt);b.u32(nv);b.u32(1);
+ uvs.forEach(u=>{b.f32(u[0]);b.f32(u[1])});tris.forEach(t=>{b.u16(t[1]);b.u16(t[0]);b.u16(t[3]);b.u16(t[2])});
+ const mn=[0,1,2].map(i=>Math.min(...vs.map(v=>v[i]))),mx=[0,1,2].map(i=>Math.max(...vs.map(v=>v[i]))),c=mn.map((m,i)=>(m+mx[i])/2);
+ let rad=0;vs.forEach(v=>{rad=Math.max(rad,Math.hypot(v[0]-c[0],v[1]-c[1],v[2]-c[2]))});
+ b.f32(c[0]);b.f32(c[1]);b.f32(c[2]);b.f32(rad);b.u32(1);b.u32(1);vs.forEach(v=>v.forEach(x=>b.f32(x)));ns.forEach(v=>v.forEach(x=>b.f32(x)));
+ let geo=chunk(1,b.get());
+ let ml=new B();ml.u32(mats.length);mats.forEach(()=>ml.i32(-1));let mlist=chunk(1,ml.get());
+ for(const m of mats){const q=x=>Math.max(0,Math.min(255,Math.round(x*255))),col=(q(m.color[0])|q(m.color[1])<<8|q(m.color[2])<<16|q(m.alpha)<<24)>>>0;
+  const s=new B();s.u32(0);s.u32(col);s.u32(0);s.u32(m.tex?1:0);s.f32(1);s.f32(1);s.f32(1);let mp=chunk(1,s.get());
+  if(m.tex){const f=new B();f.u16(0x1106);f.u16(0);mp=cat(mp,chunk(6,cat(chunk(1,f.get()),rwStr(m.tex),rwStr(''),ext())))}
+  mlist=cat(mlist,chunk(7,cat(mp,ext())))}
+ geo=cat(geo,chunk(8,mlist));
+ const per=new Map();tris.forEach(t=>{if(!per.has(t[3]))per.set(t[3],[]);per.get(t[3]).push(t[1],t[0],t[2])});
+ const bm=new B();bm.u32(0);bm.u32(per.size);bm.u32([...per.values()].reduce((a,x)=>a+x.length,0));
+ [...per.keys()].sort((a,b)=>a-b).forEach(k=>{bm.u32(per.get(k).length);bm.u32(k);per.get(k).forEach(i=>bm.u32(i))});
+ return chunk(0x0F,cat(geo,ext(chunk(0x50E,bm.get()))))}
+// groups: [{name,on,color,tex,alpha}] ; model: hasil parseOBJ
+function buildDFF(model,groups,o){const T=xf(o),parts=[];let cur=null;const mk=()=>({map:new Map(),vs:[],uvs:[],ns:[],tris:[],mats:[],mi:new Map()});cur=mk();
+ for(const g of groups){if(!g.on||!model.groups.has(g.name))continue;
+  const UT=g.uvT||null;let ti=-1;for(const tri of model.groups.get(g.name)){ti++;if(cur.vs.length+3>60000){parts.push(cur);cur=mk()}
+   if(!cur.mi.has(g.name)){cur.mi.set(g.name,cur.mats.length);cur.mats.push({color:g.tex?[1,1,1]:g.color,tex:g.tex||null,alpha:g.alpha})}
+   const P=tri.map(t=>T(model.V[t[0]]));let fn=null;const ids=[];
+   tri.forEach((t,k)=>{const key=UT?t[0]+','+t[2]+','+UT[ti*6+k*2]+','+UT[ti*6+k*2+1]:t.join(',');let id=cur.map.get(key);if(id===undefined){id=cur.vs.length;cur.map.set(key,id);cur.vs.push(P[k]);
+     const uv=UT?[UT[ti*6+k*2],UT[ti*6+k*2+1]]:(t[1]>=0&&t[1]<model.VT.length?model.VT[t[1]]:[0,0]);cur.uvs.push([uv[0],o.flipV?1-uv[1]:uv[1]]);
+     let n;if(t[2]>=0&&t[2]<model.VN.length)n=T(model.VN[t[2]],true);else{if(!fn){const a=P[0],b=P[1],c=P[2],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],x=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...x)||1;fn=x.map(q=>q/l)}n=fn}
+     cur.ns.push(n)}ids.push(id)});
+   cur.tris.push([ids[0],ids[1],ids[2],cur.mi.get(g.name)])}}
+ if(cur.tris.length)parts.push(cur);if(!parts.length)throw new Error('Tidak ada bagian yang dipilih');
+ const n=parts.length,fr=new B();fr.u32(1);[1,0,0,0,1,0,0,0,1,0,0,0].forEach(x=>fr.f32(x));fr.i32(-1);fr.u32(0x00020003);
+ const flist=cat(chunk(1,fr.get()),ext(chunk(0x253F2FE,ascii(o.frame||'model'))));
+ const hd=new B();hd.u32(n);let gl=chunk(1,hd.get());parts.forEach(p=>{gl=cat(gl,geometry(p.vs,p.uvs,p.ns,p.tris,p.mats))});
+ const ch=new B();ch.u32(n);ch.u32(0);ch.u32(0);let cl=cat(chunk(1,ch.get()),chunk(0x0E,flist),chunk(0x1A,gl));
+ for(let i=0;i<n;i++){const a=new B();a.u32(0);a.u32(i);a.u32(5);a.u32(0);cl=cat(cl,chunk(0x14,cat(chunk(1,a.get()),ext())))}
+ return{bytes:chunk(0x10,cat(cl,ext())),verts:parts.reduce((a,p)=>a+p.vs.length,0),tris:parts.reduce((a,p)=>a+p.tris.length,0)}}
+// TXD: textures=[{name,w,h,rgba(Uint8Array w*h*4)}] (w,h pangkat dua)
+function mips(rgba,w,h){const L=[];let d=rgba;while(1){const o=new Uint8Array(d.length);for(let i=0;i<d.length;i+=4){o[i]=d[i+2];o[i+1]=d[i+1];o[i+2]=d[i];o[i+3]=d[i+3]}L.push(o);if(w==1&&h==1)break;
+ const nw=Math.max(1,w>>1),nh=Math.max(1,h>>1),n=new Uint8Array(nw*nh*4);
+ for(let y=0;y<nh;y++)for(let x=0;x<nw;x++)for(let c=0;c<4;c++){let s=0;for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++)s+=d[((Math.min(h-1,y*2+dy))*w+Math.min(w-1,x*2+dx))*4+c];n[(y*nw+x)*4+c]=Math.round(s/4)}
+ d=n;w=nw;h=nh}return L}
+function buildTXD(texs){const nat=texs.map(t=>{if(t.levels)return nativeFromLevels(t);let al=false;for(let i=3;i<t.rgba.length;i+=4)if(t.rgba[i]<255){al=true;break}
+ const lv=mips(t.rgba,t.w,t.h),s=new B();s.u32(9);[6,0x11,0,0].forEach(v=>s.u8(v));
+ const nm=ascii(t.name).slice(0,31),p=new Uint8Array(64);p.set(nm);s.raw(p);
+ s.u32((al?0x0500:0x0600)|(lv.length>1?0x8000:0));s.u32(al?21:22);s.u16(t.w);s.u16(t.h);s.u8(32);s.u8(lv.length);s.u8(4);s.u8(al?1:0);
+ lv.forEach(l=>{s.u32(l.length);s.raw(l)});return chunk(0x15,cat(chunk(1,s.get()),ext()))});
+ const h=new B();h.u16(nat.length);h.u16(0);return chunk(0x16,cat(chunk(1,h.get()),...nat,ext()))}
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t.push(c>>>0)}return t})();
+const crc32=d=>{let c=~0;for(let i=0;i<d.length;i++)c=CT[(c^d[i])&255]^(c>>>8);return~c>>>0};
+function zip(files){const b=new B(),cd=new B();files.forEach(f=>{const nm=ascii(f.name),c=crc32(f.data),off=b.n;
+ b.u32(0x04034b50);b.u16(20);b.u16(0);b.u16(0);b.u16(0);b.u16(0x21);b.u32(c);b.u32(f.data.length);b.u32(f.data.length);b.u16(nm.length);b.u16(0);b.raw(nm);b.raw(f.data);
+ cd.u32(0x02014b50);cd.u16(20);cd.u16(20);cd.u16(0);cd.u16(0);cd.u16(0);cd.u16(0x21);cd.u32(c);cd.u32(f.data.length);cd.u32(f.data.length);cd.u16(nm.length);cd.u16(0);cd.u16(0);cd.u16(0);cd.u16(0);cd.u32(0);cd.u32(off);cd.raw(nm)});
+ const o=b.n,c=cd.get();b.raw(c);b.u32(0x06054b50);b.u16(0);b.u16(0);b.u16(files.length);b.u16(files.length);b.u32(c.length);b.u32(o);b.u16(0);return b.get()}
+// ---- RPF7 (GTA V) tanpa enkripsi: ekstrak YFT/YTD ----
+async function inflateRaw(d){if(typeof require!=='undefined')return new Uint8Array(require('zlib').inflateRawSync(d));
+ if(typeof DecompressionStream!=='undefined'){try{return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}catch(e){}}return inflateJS(d,0)}
+// ---- Baca & susun ulang DFF ----
+const rwVer=v=>(v&0xFFFF0000)?(((v>>>14)&0x3FF00)+0x30000|((v>>>16)&0x3F)):(v<<8);
+function rwKids(u8,o,e){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),r=[];while(o+12<=e){const h={t:dv.getUint32(o,true),s:dv.getUint32(o+4,true),v:dv.getUint32(o+8,true),d:o+12};if(h.d+h.s>e)break;r.push(h);o=h.d+h.s}return r}
+function dffParse(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),L=u8.length,kids=(o,e)=>rwKids(u8,o,e);
+ const str=h=>{let s='';for(let q=h.d;q<h.d+h.s&&u8[q];q++)s+=String.fromCharCode(u8[q]);return s};
+ const top=kids(0,L).find(h=>h.t===0x10);if(!top)throw new Error('Bukan file DFF (clump tidak ditemukan)');
+ const frames=[],atoms=[],geos=[],BAD={bad:true,mats:[],tris:[]};let glh=null;const u32=o=>dv.getUint32(o,true);
+ const geo=g=>{const ks=kids(g.d,g.d+g.s),st=ks.find(k=>k.t===1);if(!st||st.s<16)return BAD;const end=st.d+st.s;
+  let p=st.d;const fl=u32(p),nt=u32(p+4),nv=u32(p+8),mc=u32(p+12),pre=rwVer(g.v)<0x34000?12:0;p+=16+pre;if(nv>2e6||nt>4e6)return BAD;
+  const colOff=(fl&8)?p:-1;if(fl&8)p+=nv*4;const nuv=((fl>>>16)&255)||((fl&4)?1:(fl&0x80)?2:0),uvOff=p;p+=nuv*nv*8;const triOff=p;p+=nt*8;const sphOff=p;p+=16;
+  if(p+8>end)return BAD;const hv=u32(p),hn=u32(p+4);p+=8;const vOff=p;if(hv)p+=nv*12;const nOff=hn?p:-1;if(hn)p+=nv*12;if(p>end)return BAD;
+  const pos=[];if(hv)for(let i=0;i<nv;i++)pos.push([dv.getFloat32(vOff+i*12,true),dv.getFloat32(vOff+i*12+4,true),dv.getFloat32(vOff+i*12+8,true)]);
+  const uv=[];if(nuv)for(let i=0;i<nv;i++)uv.push([dv.getFloat32(uvOff+i*8,true),dv.getFloat32(uvOff+i*8+4,true)]);
+  const tris=[];for(let i=0;i<nt;i++){const o=triOff+i*8,a=dv.getUint16(o+2,true),b=dv.getUint16(o,true),c=dv.getUint16(o+6,true);if(a<nv&&b<nv&&c<nv)tris.push({v:[a,b,c],m:dv.getUint16(o+4,true)})}
+  const ml=ks.find(k=>k.t===8),mats=ml?kids(ml.d,ml.d+ml.s).filter(k=>k.t===7).map(m=>{let tex='';for(const c of kids(m.d,m.d+m.s))if(c.t===6){const s=kids(c.d,c.d+c.s).find(x=>x.t===2);if(s)tex=str(s)}return{tex}}):[];
+  const ex=ks.find(k=>k.t===3),et=ex?kids(ex.d,ex.d+ex.s).map(k=>k.t):[];
+  return{bad:!hv||!nuv,nv,nt,fl,mc,pre,d0:st.d,colOff,nuv,uvOff,triOff,sphOff,vOff,nOff,hn:!!hn,pos:hv?pos:null,uv:nuv?uv:null,tris,mats,frame:-1,h:g,canRebuild:mc===1&&!!hv&&nuv>=1&&nv<=65535&&!et.includes(0x116)}};
+ for(const c of kids(top.d,top.d+top.s)){
+  if(c.t===0x0E){const ks=kids(c.d,c.d+c.s),st=ks.find(k=>k.t===1);if(st){const n=u32(st.d);for(let i=0;i<n;i++){const p=st.d+4+i*56;if(p+56>st.d+st.s)break;const m=[];for(let k=0;k<12;k++)m.push(dv.getFloat32(p+k*4,true));frames.push({m,par:dv.getInt32(p+48,true),name:''})}}
+   ks.filter(k=>k.t===3).forEach((e,i)=>{if(frames[i])for(const x of kids(e.d,e.d+e.s))if(x.t===0x253F2FE)frames[i].name=str(x)})}
+  else if(c.t===0x1A){glh=c;for(const g of kids(c.d,c.d+c.s))if(g.t===0x0F)geos.push(geo(g))}
+  else if(c.t===0x14){const st=kids(c.d,c.d+c.s).find(k=>k.t===1);if(st)atoms.push({f:u32(st.d),g:u32(st.d+4)})}}
+ atoms.forEach(a=>{if(geos[a.g])geos[a.g].frame=a.f});
+ const world=(p,f)=>{let[x,y,z]=p,n=0;while(f>=0&&f<frames.length&&n++<64){const m=frames[f].m;[x,y,z]=[x*m[0]+y*m[3]+z*m[6]+m[9],x*m[1]+y*m[4]+z*m[7]+m[10],x*m[2]+y*m[5]+z*m[8]+m[11]];f=frames[f].par}return[x,y,z]};
+ return{geos,frames,world,top,gl:glh}}
+function ckv(t,p,v){const b=new B();b.u32(t);b.u32(p.length);b.u32(v);b.raw(p);return b.get()}
+function renameMats(g,names){if(!names.size)return g;const gv=new DataView(g.buffer,g.byteOffset).getUint32(8,true),parts=[];
+ for(const k of rwKids(g,12,g.length)){if(k.t!==8){parts.push(g.slice(k.d-12,k.d+k.s));continue}
+  let idx=0;const mp=[];
+  for(const m of rwKids(g,k.d,k.d+k.s)){if(m.t!==7){mp.push(g.slice(m.d-12,m.d+m.s));continue}
+   const nm=names.get(idx++);if(nm===undefined){mp.push(g.slice(m.d-12,m.d+m.s));continue}
+   const mpp=[];for(const t of rwKids(g,m.d,m.d+m.s)){if(t.t!==6){mpp.push(g.slice(t.d-12,t.d+t.s));continue}
+    const tp=[];let first=true;for(const x of rwKids(g,t.d,t.d+t.s)){if(x.t===2&&first){first=false;const a=ascii(nm),n=a.length+1,o=new Uint8Array(n+(4-n%4)%4);o.set(a);tp.push(ckv(2,o,x.v))}else tp.push(g.slice(x.d-12,x.d+x.s))}
+    mpp.push(ckv(6,cat(...tp),t.v))}
+   mp.push(ckv(7,cat(...mpp),m.v))}
+  parts.push(ckv(8,cat(...mp),k.v))}
+ return ckv(0x0F,cat(...parts),gv)}
+function geoRebuild(u,G,C,only){const key=new Map(),vs=[],tr=[];
+ (only||G.tris.map((t,i)=>i)).forEach(i=>{const t=G.tris[i],ids=[0,1,2].map(k=>{const uv=C[i][k],kk=t.v[k]+'|'+uv[0].toFixed(6)+'|'+uv[1].toFixed(6);let id=key.get(kk);if(id===undefined){id=vs.length;key.set(kk,id);vs.push([t.v[k],uv[0],uv[1]])}return id});tr.push({v:ids,m:t.m})});
+ if(vs.length>65535)return null;
+ const s=new B(),fl=G.fl&~1;s.u32(fl);s.u32(tr.length);s.u32(vs.length);s.u32(1);if(G.pre)s.raw(u.subarray(G.d0+16,G.d0+16+G.pre));
+ if(G.colOff>=0)vs.forEach(x=>s.raw(u.subarray(G.colOff+x[0]*4,G.colOff+x[0]*4+4)));
+ for(let q=0;q<G.nuv;q++)vs.forEach(x=>{if(q===0){s.f32(x[1]);s.f32(x[2])}else{const o=G.uvOff+(q*G.nv+x[0])*8;s.raw(u.subarray(o,o+8))}});
+ tr.forEach(t=>{s.u16(t.v[1]);s.u16(t.v[0]);s.u16(t.m);s.u16(t.v[2])});
+ s.raw(u.subarray(G.sphOff,G.sphOff+16));s.u32(1);s.u32(G.hn?1:0);
+ vs.forEach(x=>s.raw(u.subarray(G.vOff+x[0]*12,G.vOff+x[0]*12+12)));if(G.hn)vs.forEach(x=>s.raw(u.subarray(G.nOff+x[0]*12,G.nOff+x[0]*12+12)));
+ const per=new Map();tr.forEach(t=>{if(!per.has(t.m))per.set(t.m,[]);per.get(t.m).push(t.v[0],t.v[1],t.v[2])});
+ const bm=new B();bm.u32(0);bm.u32(per.size);bm.u32([...per.values()].reduce((a,x)=>a+x.length,0));[...per.keys()].sort((a,b)=>a-b).forEach(k=>{bm.u32(per.get(k).length);bm.u32(k);per.get(k).forEach(i=>bm.u32(i))});
+ const v=G.h.v,parts=[];let hasExt=false;
+ for(const k of rwKids(u,G.h.d,G.h.d+G.h.s)){if(k.t===1)parts.push(ckv(1,s.get(),k.v));
+  else if(k.t===3){hasExt=true;const ex=[];for(const x of rwKids(u,k.d,k.d+k.s)){if(x.t===0x50E||x.t===0x253F2F9)continue;ex.push(u.slice(x.d-12,x.d+x.s))}ex.push(ckv(0x50E,bm.get(),v));parts.push(ckv(3,cat(...ex),k.v))}
+  else parts.push(u.slice(k.d-12,k.d+k.s))}
+ if(!hasExt)parts.push(ckv(3,ckv(0x50E,bm.get(),v),v));
+ return ckv(0x0F,cat(...parts),v)}
+// edits: Map gi -> [per segitiga [[u,v],[u,v],[u,v]]] (urutan G.tris)
+function dffWrite(u8,D,edits){const out=u8.slice(),dv=new DataView(out.buffer),rb=new Map(),warn=[],extra=[],split=[];let patched=0,rebuilt=0,ren=0;
+ const patch=(G,C)=>{G.tris.forEach((t,i)=>{for(let k=0;k<3;k++){const o=G.uvOff+t.v[k]*8;dv.setFloat32(o,C[i][k][0],true);dv.setFloat32(o+4,C[i][k][1],true)}})};
+ const nG=D.geos.length,clumpK=rwKids(out,D.top.d,D.top.d+D.top.s),atomsOf=gi=>clumpK.filter(k=>{if(k.t!==0x14)return false;const st=rwKids(out,k.d,k.d+k.s).find(x=>x.t===1);return st&&dv.getUint32(st.d+4,true)===gi});
+ for(const[gi,C]of edits){const G=D.geos[gi],vu=new Map();let conf=false;
+  G.tris.forEach((t,i)=>{for(let k=0;k<3;k++){const q=vu.get(t.v[k]),uv=C[i][k];if(q){if(Math.abs(q[0]-uv[0])>1e-5||Math.abs(q[1]-uv[1])>1e-5)conf=true}else vu.set(t.v[k],uv)}});
+  if(conf&&G.canRebuild)rb.set(gi,C);else if(conf)warn.push('geometri '+gi+' tidak bisa dipecah, UV dibiarkan asli');else{patch(G,C);patched++}}
+ const newG=new Map();
+ for(const[gi,C]of rb){const G=D.geos[gi],g=geoRebuild(out,G,C);if(g){newG.set(gi,g);rebuilt++;continue}
+  const ed=new Set();G.tris.forEach((t,i)=>{for(let k=0;k<3;k++){const o=G.uv[t.v[k]];if(Math.abs(C[i][k][0]-o[0])>1e-6||Math.abs(C[i][k][1]-o[1])>1e-6){ed.add(t.m);break}}});
+  const iA=[],iB=[];G.tris.forEach((t,i)=>(ed.has(t.m)?iA:iB).push(i));
+  const gA=iA.length&&iB.length&&atomsOf(gi).length?geoRebuild(out,G,C,iA):null,gB=gA?geoRebuild(out,G,C,iB):null;
+  if(gA&&gB){const uA=new Set(iA.map(i=>G.tris[i].m)),uB=new Set(iB.map(i=>G.tris[i].m)),nA=new Map(),nB=new Map();G.mats.forEach((m,k)=>{if(!m.tex)return;if(!uA.has(k))nA.set(k,m.tex.slice(0,24)+'_c'+(++ren));if(!uB.has(k))nB.set(k,m.tex.slice(0,24)+'_c'+(++ren))});newG.set(gi,renameMats(gA,nA));extra.push({from:gi,chunk:renameMats(gB,nB)});split.push(gi);rebuilt++}else warn.push('geometri '+gi+' (titik >65535 setelah dipecah) dilewati, UV dibiarkan asli')}
+ if(!newG.size)return{bytes:out,patched,rebuilt,warn,split,ren,fnames:[]};
+ const fmap=new Map(),fnames=[];let newFl=null;
+ {const flk=clumpK.find(k=>k.t===0x0E);if(flk&&extra.length){const fks=rwKids(out,flk.d,flk.d+flk.s),fst=fks.find(k=>k.t===1),fx=fks.filter(k=>k.t===3),nf=dv.getUint32(fst.d,true),used=new Set(D.frames.map(f=>f.name)),ent=[],nex=[];
+  extra.forEach((e,ei)=>{for(const k of atomsOf(e.from)){const st=rwKids(out,k.d,k.d+k.s).find(x=>x.t===1),fi=dv.getUint32(st.d,true),key=ei+':'+fi;if(fmap.has(key)||fi>=nf)continue;
+   const base=(D.frames[fi]&&D.frames[fi].name)||'geo';let nm,n=2;do{nm=base.slice(0,20)+'_'+n++}while(used.has(nm));used.add(nm);
+   const b=new Uint8Array(56),bv=new DataView(b.buffer);[1,0,0,0,1,0,0,0,1,0,0,0].forEach((f,q)=>bv.setFloat32(q*4,f,true));bv.setInt32(48,fi,true);bv.setUint32(52,dv.getUint32(fst.d+4+fi*56+52,true),true);
+   ent.push(b);nex.push(ckv(3,ckv(0x253F2FE,ascii(nm),0x1803FFFF),fx[fi]?fx[fi].v:0x1803FFFF));fmap.set(key,nf+ent.length-1);fnames.push(nm)}});
+  if(ent.length){const sp=new Uint8Array(4+(nf+ent.length)*56);new DataView(sp.buffer).setUint32(0,nf+ent.length,true);sp.set(out.slice(fst.d+4,fst.d+4+nf*56),4);ent.forEach((b,q)=>sp.set(b,4+(nf+q)*56));
+   const parts=[];for(const k of fks)parts.push(k.t===1?ckv(1,sp,fst.v):out.slice(k.d-12,k.d+k.s));nex.forEach(x=>parts.push(x));newFl=ckv(0x0E,cat(...parts),flk.v)}}}
+ const glh=D.gl,top=D.top;let gi=0;const gp=[];
+ for(const k of rwKids(out,glh.d,glh.d+glh.s)){if(k.t===1){const n=new B();n.u32(nG+extra.length);gp.push(ckv(1,n.get(),k.v))}else if(k.t===0x0F){gp.push(newG.get(gi)||out.slice(k.d-12,k.d+k.s));gi++}else gp.push(out.slice(k.d-12,k.d+k.s))}
+ extra.forEach(e=>gp.push(e.chunk));
+ const gln=ckv(0x1A,cat(...gp),glh.v),clones=[];
+ extra.forEach((e,ei)=>{for(const k of atomsOf(e.from)){const st=rwKids(out,k.d,k.d+k.s).find(x=>x.t===1),c=out.slice(k.d-12,k.d+k.s),cdv=new DataView(c.buffer),nfi=fmap.get(ei+':'+dv.getUint32(st.d,true));cdv.setUint32(st.d+4-(k.d-12),nG+ei,true);if(nfi!==undefined)cdv.setUint32(st.d-(k.d-12),nfi,true);clones.push(c)}});
+ let lastAt=-1;clumpK.forEach((k,i)=>{if(k.t===0x14)lastAt=i});const cp=[];
+ clumpK.forEach((k,i)=>{let b;if(k.t===1&&clones.length){b=out.slice(k.d-12,k.d+k.s);const d2=new DataView(b.buffer);d2.setUint32(12,d2.getUint32(12,true)+clones.length,true)}else if(k.d===glh.d)b=gln;else if(k.t===0x0E&&newFl)b=newFl;else b=out.slice(k.d-12,k.d+k.s);cp.push(b);if(i===lastAt)clones.forEach(c=>cp.push(c))});
+ return{bytes:cat(out.slice(0,top.d-12),ckv(0x10,cat(...cp),top.v),out.slice(top.d+top.s)),patched,rebuilt,warn,split,ren,fnames}}
+// ---- Pintu Lambo (scissor), metode DragonFF/ZModeler ----
+// Game hanya memutar pintu pada sumbu Z lokal dummy. Solusi: dummy induk BARU (rotasi 90 derajat sumbu Y) di atas door_xx_dummy;
+// door_xx_dummy dibuat tanpa rotasi, dan anak-anaknya (door_xx_ok/dam) dikompensasi agar posisi tertutup tidak berubah.
+// Hanya daftar frame + indeks atomic yang berubah. Geometri TIDAK diubah/dibelah.
+const LB_DOORS={door_lf_dummy:{n:'d_lf',s:1},door_rf_dummy:{n:'d_rf',s:-1},door_lr_dummy:{n:'d_lr',s:1},door_rr_dummy:{n:'d_rr',s:-1}};
+const m3mul=(a,b)=>a.map(r=>[0,1,2].map(j=>r[0]*b[0][j]+r[1]*b[1][j]+r[2]*b[2][j])),m3v=(a,v)=>a.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]),m3t=a=>[0,1,2].map(i=>[0,1,2].map(j=>a[j][i]));
+function m3inv(a){const[[a0,a1,a2],[b0,b1,b2],[c0,c1,c2]]=a,d=a0*(b1*c2-b2*c1)-a1*(b0*c2-b2*c0)+a2*(b0*c1-b1*c0);if(Math.abs(d)<1e-12)throw new Error('matriks frame tidak bisa dibalik');
+ return[[(b1*c2-b2*c1)/d,(a2*c1-a1*c2)/d,(a1*b2-a2*b1)/d],[(b2*c0-b0*c2)/d,(a0*c2-a2*c0)/d,(a2*b0-a0*b2)/d],[(b0*c1-b1*c0)/d,(a1*c0-a0*c1)/d,(a0*b1-a1*b0)/d]]}
+const aMul=(A,B)=>({R:m3mul(A.R,B.R),t:m3v(A.R,B.t).map((x,i)=>x+A.t[i])}),aInv=A=>{const r=m3inv(A.R);return{R:r,t:m3v(r,A.t).map(x=>-x)}},aApply=(A,p)=>m3v(A.R,p).map((x,i)=>x+A.t[i]);
+const aFrom=m=>({R:[[m[0],m[3],m[6]],[m[1],m[4],m[7]],[m[2],m[5],m[8]]],t:[m[9],m[10],m[11]]}),aTo=A=>[A.R[0][0],A.R[1][0],A.R[2][0],A.R[0][1],A.R[1][1],A.R[2][1],A.R[0][2],A.R[1][2],A.R[2][2],A.t[0],A.t[1],A.t[2]];
+const isIdent=R=>R.every((r,i)=>r.every((x,j)=>Math.abs(x-(i===j?1:0))<0.01)),isOrtho=R=>{const p=m3mul(R,m3t(R));return p.every((r,i)=>r.every((x,j)=>Math.abs(x-(i===j?1:0))<1e-3))};
+function dffLambo(u8,opt){opt=opt||{};const R0={bytes:u8,doors:[],skipped:[],error:null,reverted:[]};
+ try{let base=u8;const rv=lamboRevert(u8);if(rv.names.length){base=rv.bytes;R0.reverted=rv.names}
+  if(opt.style==='std'){R0.bytes=base;R0.skipped=rv.skipped;return R0}
+  const r=lamboRun(base,opt);r.reverted=R0.reverted;r.skipped=[...rv.skipped,...r.skipped];return r}
+ catch(e){R0.error=e.message;R0.bytes=u8;R0.reverted=[];return R0}}
+// Kembalikan pintu yang sudah Lambo (hasil tool ini, termasuk versi lama) ke struktur standar SA: hapus dummy induk d_xx, anak identitas, titik pintu dikembalikan.
+const LB_CFG={dm:n=>!!LB_DOORS[n.toLowerCase()],pat:/^d_(lf|rf|lr|rr)(_\d+)?$/i,hinge:(Lc,mn,mx)=>Math.abs(Lc.R[1][2])>0.9?[(mn[0]+mx[0])/2,Lc.t[1],mn[2]+0.32*(mx[2]-mn[2])]:Lc.t.slice()};
+function lamboRevert(u8,cfg){cfg=cfg||LB_CFG;const out={bytes:u8,names:[],skipped:[]};
+ const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=o=>dv.getUint32(o,true);
+ const top=rwKids(u8,0,u8.length).find(h=>h.t===0x10);if(!top)return out;
+ const ck=rwKids(u8,top.d,top.d+top.s),flh=ck.find(h=>h.t===0x0E);if(!flh||ck.some(h=>h.t===0x12||h.t===0x05))return out;
+ const fk=rwKids(u8,flh.d,flh.d+flh.s),fst=fk.find(h=>h.t===1),fex=fk.filter(h=>h.t===3),n=fst?u32(fst.d):0;if(!fst||fst.s!==4+n*56||fex.length!==n)return out;
+ const fr=[],str=h=>{let s='';for(let q=h.d;q<h.d+h.s&&u8[q];q++)s+=String.fromCharCode(u8[q]);return s};
+ for(let i=0;i<n;i++){const p=fst.d+4+i*56,m=[];for(let k=0;k<12;k++)m.push(dv.getFloat32(p+k*4,true));let name='';for(const x of rwKids(u8,fex[i].d,fex[i].d+fex[i].s))if(x.t===0x253F2FE)name=str(x);fr.push({m,par:dv.getInt32(p+48,true),fl:u32(p+52),name})}
+ const cand=new Map();
+ fr.forEach((f,d)=>{if(!cfg.dm(f.name))return;const p=f.par;if(p<1||p>=d||!cfg.pat.test(fr[p].name))return;const LD=aFrom(f.m);
+  if(!isIdent(LD.R)||Math.hypot(...LD.t)>1e-5||fr[p].par<0){out.skipped.push({name:f.name,reason:'struktur Lambo tidak dikenali, tidak bisa dikembalikan'});return}cand.set(d,p)});
+ if(!cand.size)return out;
+ const atoms=[];for(const k of ck)if(k.t===0x14){const st=rwKids(u8,k.d,k.d+k.s).find(x=>x.t===1);if(!st)throw new Error('atomic rusak');atoms.push({f:u32(st.d),g:u32(st.d+4)})}
+ const gref=new Map();atoms.forEach(a=>gref.set(a.g,(gref.get(a.g)||0)+1));
+ const memo=[],W=i=>{if(memo[i])return memo[i];let d=0,j=i;while(fr[j].par>=0&&d++<256)j=fr[j].par;if(d>=256)throw new Error('hierarki frame berputar');const L=aFrom(fr[i].m);return memo[i]=fr[i].par<0?L:aMul(W(fr[i].par),L)};
+ const D1=dffParse(u8),plan=new Map(),removed=new Set();
+ for(const[d,c]of cand){const sk=r=>out.skipped.push({name:fr[d].name,reason:r}),kids=[];fr.forEach((g,i)=>{if(g.par===d)kids.push(i)});
+  if(!kids.length||kids.some(k=>fr.some(g=>g.par===k)))return sk('anak pintu tidak standar');if(atoms.some(a=>a.f===c)||fr.some((g,i)=>g.par===c&&i!==d))return sk('dummy induk dipakai bagian lain');
+  const kg=atoms.filter(a=>kids.includes(a.f));if(!kg.length)return sk('tidak ada geometri pintu');
+  for(const a of kg){const G=D1.geos[a.g];if(!G||G.vOff===undefined||!G.pos||G.nv===undefined)return sk('geometri pintu tidak terbaca');if(gref.get(a.g)!==1)return sk('geometri pintu dipakai bersama');
+   const ex=rwKids(u8,G.h.d,G.h.d+G.h.s).find(x=>x.t===3),et=ex?rwKids(u8,ex.d,ex.d+ex.s).map(x=>x.t):[];if(et.includes(0x116)||et.includes(0x253F2F8))return sk('geometri pintu punya data tambahan')}
+  const Lc=aFrom(fr[c].m),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],pts=[];
+  for(const a of kg){const G=D1.geos[a.g],M=aMul(Lc,aFrom(fr[a.f].m));for(const p of G.pos){const q=aApply(M,p);pts.push(q);for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],q[k]);mx[k]=Math.max(mx[k],q[k])}}}
+  const H=cfg.hinge(Lc,mn,mx,pts),Dstd={R:[[1,0,0],[0,1,0],[0,0,1]],t:H},kid=new Map();
+  for(const k of kids){const A=aMul(aInv(Dstd),aMul(Lc,aFrom(fr[k].m)));if(!isOrtho(A.R))return sk('frame pintu berskala');kid.set(k,A)}
+  plan.set(d,{c,kg,kid,Dstd});removed.add(c)}
+ if(!plan.size)return out;
+ const src=u8.slice(),sv=new DataView(src.buffer),touched=new Set();
+ for(const p of plan.values())for(const a of p.kg){const A=p.kid.get(a.f),G=D1.geos[a.g];touched.add(a.g);
+  for(let i=0;i<G.nv;i++){const o=G.vOff+i*12,q=aApply(A,[sv.getFloat32(o,true),sv.getFloat32(o+4,true),sv.getFloat32(o+8,true)]);sv.setFloat32(o,q[0],true);sv.setFloat32(o+4,q[1],true);sv.setFloat32(o+8,q[2],true)}
+  if(G.hn)for(let i=0;i<G.nv;i++){const o=G.nOff+i*12,q=m3v(A.R,[sv.getFloat32(o,true),sv.getFloat32(o+4,true),sv.getFloat32(o+8,true)]);sv.setFloat32(o,q[0],true);sv.setFloat32(o+4,q[1],true);sv.setFloat32(o+8,q[2],true)}
+  const sc=aApply(A,[sv.getFloat32(G.sphOff,true),sv.getFloat32(G.sphOff+4,true),sv.getFloat32(G.sphOff+8,true)]);sv.setFloat32(G.sphOff,sc[0],true);sv.setFloat32(G.sphOff+4,sc[1],true);sv.setFloat32(G.sphOff+8,sc[2],true)}
+ const I12=aTo({R:[[1,0,0],[0,1,0],[0,0,1]],t:[0,0,0]}),kidSet=new Set();plan.forEach(p=>p.kid.forEach((_,k)=>kidSet.add(k)));
+ const nf=[],map=new Array(n).fill(-1);
+ for(let i=0;i<n;i++){if(removed.has(i))continue;map[i]=nf.length;nf.push({orig:i,m:plan.has(i)?aTo(plan.get(i).Dstd):kidSet.has(i)?I12:fr[i].m})}
+ nf.forEach(f=>{const op=fr[f.orig].par;f.par=plan.has(f.orig)?map[fr[plan.get(f.orig).c].par]:(op<0?-1:map[op]);if(op>=0&&f.par<0&&!plan.has(f.orig))throw new Error('induk frame hilang')});
+ const s=new B();s.u32(nf.length);nf.forEach(f=>{f.m.forEach(x=>s.f32(x));s.i32(f.par);s.u32(fr[f.orig].fl)});
+ const ex=nf.map(f=>src.slice(fex[f.orig].d-12,fex[f.orig].d+fex[f.orig].s)),fl=ckv(0x0E,cat(ckv(1,s.get(),fst.v),...ex),flh.v),parts=[];
+ for(const k of ck){if(k.d===flh.d)parts.push(fl);
+  else if(k.t===0x14){const st=rwKids(src,k.d,k.d+k.s).find(x=>x.t===1),c=src.slice(k.d-12,k.d+k.s),fi=u32(st.d);if(map[fi]<0)throw new Error('atomic menunjuk frame yang dihapus');new DataView(c.buffer).setUint32(st.d-(k.d-12),map[fi],true);parts.push(c)}
+  else parts.push(src.slice(k.d-12,k.d+k.s))}
+ const res=cat(src.slice(0,top.d-12),ckv(0x10,cat(...parts),top.v),src.slice(top.d+top.s));
+ const D2=dffParse(res),near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<2e-4,probes=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[.3,-.7,.2]];
+ if(D2.frames.length!==n-removed.size)throw new Error('jumlah frame hasil pengembalian tidak cocok');
+ for(let i=0;i<n;i++){if(removed.has(i))continue;if(D2.frames[map[i]].name!==fr[i].name)throw new Error('nama frame berubah');if(plan.has(i)||kidSet.has(i))continue;for(const p of probes)if(!near(D1.world(p,i),D2.world(p,map[i])))throw new Error('posisi frame berubah saat pengembalian')}
+ if(D2.geos.length!==D1.geos.length)throw new Error('jumlah geometri berubah');
+ D1.geos.forEach((G,gi)=>{if(D2.geos[gi].frame!==(G.frame<0?-1:map[G.frame]))throw new Error('frame geometri tidak cocok')});
+ const g1=rwKids(u8,D1.gl.d,D1.gl.d+D1.gl.s).filter(k=>k.t===0x0F),g2=rwKids(res,D2.gl.d,D2.gl.d+D2.gl.s).filter(k=>k.t===0x0F);
+ g1.forEach((k,gi)=>{const a=u8.subarray(k.d-12,k.d+k.s),b=res.subarray(g2[gi].d-12,g2[gi].d+g2[gi].s);if(a.length!==b.length)throw new Error('ukuran geometri berubah');
+  const G=D1.geos[gi],skipR=[];if(touched.has(gi)){const o=k.d-12;skipR.push([G.vOff-o,G.vOff-o+G.nv*12],[G.sphOff-o,G.sphOff-o+12]);if(G.hn)skipR.push([G.nOff-o,G.nOff-o+G.nv*12])}
+  for(let j=0;j<a.length;j++)if(a[j]!==b[j]&&!skipR.some(r=>j>=r[0]&&j<r[1]))throw new Error('data geometri berubah di luar titik pintu')});
+ for(const gi of touched){const G1=D1.geos[gi],G2=D2.geos[gi];for(let i=0;i<G1.nv;i++)if(!near(D1.world(G1.pos[i],G1.frame),D2.world(G2.pos[i],map[G1.frame])))throw new Error('posisi titik pintu berubah saat pengembalian')}
+ for(const[d,p]of plan){const Dn=D2.frames[map[d]];if(Dn.par!==map[fr[p.c].par])throw new Error('hierarki pintu salah');for(const k of p.kid.keys()){const Kn=D2.frames[map[k]];if(Kn.par!==map[d]||!isIdent(aFrom(Kn.m).R)||Math.hypot(...Kn.m.slice(9))>1e-6)throw new Error('frame anak pintu tidak identitas')}out.names.push(fr[d].name)}
+ out.bytes=res;return out}
+function lamboRun(u8,opt){const res={bytes:u8,doors:[],skipped:[],error:null},dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=o=>dv.getUint32(o,true);
+ const top=rwKids(u8,0,u8.length).find(h=>h.t===0x10);if(!top)throw new Error('Bukan file DFF');
+ const ck=rwKids(u8,top.d,top.d+top.s),flh=ck.find(h=>h.t===0x0E);if(!flh)throw new Error('Daftar frame tidak ditemukan');
+ if(ck.some(h=>h.t===0x12||h.t===0x05))throw new Error('DFF berisi light/camera pada clump (belum didukung)');
+ const fk=rwKids(u8,flh.d,flh.d+flh.s),fst=fk.find(h=>h.t===1),fex=fk.filter(h=>h.t===3),n=fst?u32(fst.d):0;
+ if(!fst||fst.s!==4+n*56||fex.length!==n)throw new Error('Struktur frame tidak standar');
+ const fr=[],str=h=>{let s='';for(let q=h.d;q<h.d+h.s&&u8[q];q++)s+=String.fromCharCode(u8[q]);return s};
+ for(let i=0;i<n;i++){const p=fst.d+4+i*56,m=[];for(let k=0;k<12;k++)m.push(dv.getFloat32(p+k*4,true));let name='';for(const x of rwKids(u8,fex[i].d,fex[i].d+fex[i].s))if(x.t===0x253F2FE)name=str(x);fr.push({m,par:dv.getInt32(p+48,true),fl:u32(p+52),name})}
+ const memo=[],W=i=>{if(memo[i])return memo[i];let d=0,j=i;while(fr[j].par>=0&&d++<256)j=fr[j].par;if(d>=256)throw new Error('hierarki frame berputar');const L=aFrom(fr[i].m);return memo[i]=fr[i].par<0?L:aMul(W(fr[i].par),L)};
+ const atoms=[];for(const k of ck)if(k.t===0x14){const st=rwKids(u8,k.d,k.d+k.s).find(x=>x.t===1);if(!st)throw new Error('atomic rusak');const f=u32(st.d),g=u32(st.d+4);if(f>=n)throw new Error('indeks frame atomic tidak valid');atoms.push({f,g})}
+ const gref=new Map();atoms.forEach(a=>gref.set(a.g,(gref.get(a.g)||0)+1));
+ const D1=dffParse(u8),names=new Set(fr.map(f=>f.name.toLowerCase())),conv=new Map(),nn=new Set();
+ const gExt=G=>{const ex=rwKids(u8,G.h.d,G.h.d+G.h.s).find(x=>x.t===3);return ex?rwKids(u8,ex.d,ex.d+ex.s).map(x=>x.t):[]};
+ fr.forEach((f,d)=>{const def=LB_DOORS[f.name.toLowerCase()];if(!def)return;const sk=r=>res.skipped.push({name:f.name,reason:r}),p0=f.par;
+  if(p0<0)return sk('tidak punya induk');if(p0>d)return sk('urutan frame tidak standar');
+  const LD=aFrom(f.m);if(!isIdent(LD.R))return sk('rotasi dummy tidak standar (mungkin sudah Lambo)');
+  if(/^d_(lf|rf|lr|rr)(_\d+)?$/i.test(fr[p0].name)){const old=fr.some((g,i)=>g.par===d&&!isIdent(aFrom(g.m).R));return sk(old?'hasil Lambo versi lama (pintu tampak miring di game): impor DFF ASLI lagi':'sudah Lambo')}
+  const kids=[];fr.forEach((g,i)=>{if(g.par===d)kids.push(i)});if(!kids.length)return sk('dummy tanpa anak (tidak ada pintu)');
+  if(kids.some(k=>fr.some(g=>g.par===k)))return sk('anak pintu punya sub-frame');
+  const Rp=W(p0).R;if(!isOrtho(Rp))return sk('induk berskala/miring');
+  const kg=atoms.filter(a=>kids.includes(a.f));if(!kg.length)return sk('tidak ada geometri pintu');
+  for(const a of kg){const G=D1.geos[a.g];if(!G||G.vOff===undefined||!G.pos||G.nv===undefined)return sk('geometri pintu tidak terbaca');if(gref.get(a.g)!==1)return sk('geometri pintu dipakai bersama frame lain');
+   const et=gExt(G);if(et.includes(0x116)||et.includes(0x253F2F8))return sk('geometri pintu punya data tambahan (skin/2dfx)')}
+  const WDi=aInv(W(d));let mnY=1e9,mxY=-1e9,mnZ=1e9,mxZ=-1e9,rear=null,low=null;const Q=[];
+  for(const a of kg){const G=D1.geos[a.g],M=aMul(WDi,W(a.f));for(const p of G.pos){const q=aApply(M,p);Q.push(q);mxY=Math.max(mxY,q[1]);mxZ=Math.max(mxZ,q[2]);if(q[1]<mnY){mnY=q[1];rear={p,f:a.f}}if(q[2]<mnZ){mnZ=q[2];low={p,f:a.f}}}}
+  const len=mxY-mnY,mode=opt.hinge||'auto',gull=opt.style==='gull',Hd=mxZ-mnZ;let dy=0,hx=0,hz=0;if(!gull&&(mode==='front'||(mode==='auto'&&mxY>0.15*len)))dy=mxY;
+  if(gull){hz=mxZ;let ex=null;for(const q of Q)if(q[2]>=mxZ-0.12*Hd&&(ex===null||(def.s>0?q[0]>ex:q[0]<ex)))ex=q[0];hx=ex===null?0:ex}
+  const th=(opt.flip?-1:1)*def.s,Ry=gull?(opt.flip?[[1,0,0],[0,0,1],[0,-1,0]]:[[1,0,0],[0,0,-1],[0,1,0]]):(th>0?[[0,0,1],[0,1,0],[-1,0,0]]:[[0,0,-1],[0,1,0],[1,0,0]]);
+  const tl=opt.style==='tilt'?Math.max(0,Math.min(45,isFinite(+opt.tilt)?+opt.tilt:20))*Math.PI/180:0,gm=def.s*tl,Rzw=[[Math.cos(gm),-Math.sin(gm),0],[Math.sin(gm),Math.cos(gm),0],[0,0,1]];
+  let Rtot=m3mul(Rzw,Ry);
+  if(opt.style==='swan'||opt.style==='bfly'){const sw=opt.style==='swan',b=Math.max(0,Math.min(sw?80:60,isFinite(+opt.tilt)?+opt.tilt:(sw?35:25)))*Math.PI/180*def.s*(opt.flip?-1:1),rk=sw?0:Math.max(0,Math.min(50,isFinite(+opt.rake)?+opt.rake:30))*Math.PI/180,cb=Math.cos(b),sb=Math.sin(b),cr=Math.cos(rk),sr=Math.sin(rk);
+   Rtot=m3mul([[cb,0,sb],[0,1,0],[-sb,0,cb]],[[1,0,0],[0,cr,-sr],[0,sr,cr]])}
+  const Lc={R:m3mul(m3inv(Rp),Rtot),t:m3v(LD.R,[hx,gull?0:dy,hz]).map((x,i)=>x+LD.t[i])},Lci=aInv(Lc);
+  if(!isOrtho(Lc.R))return sk('rotasi hasil tidak ortonormal');
+  const kid=new Map();for(const k of kids){const A=aMul(Lci,aMul(LD,aFrom(fr[k].m)));if(!isOrtho(A.R))return sk('frame pintu berskala');kid.set(k,A)}
+  let nm=def.n,c=2;while(names.has(nm.toLowerCase())||nn.has(nm.toLowerCase()))nm=def.n+'_'+c++;nn.add(nm.toLowerCase());
+  const hinge=aApply(W(p0),Lc.t);conv.set(d,{Lc,LD,kid,kg,name:nm,p0,def,th,dy,len,rear,low,H:Hd,gull,hinge,tl,sw:(opt.style==='swan'||opt.style==='bfly')?opt.style:null});const Rw=m3mul(Rp,Lc.R);
+  res.doors.push({dummy:f.name,newName:nm,side:def.s>0?'kiri':'kanan',dy,geos:kg.map(a=>a.g),hinge,axis:[Rw[0][2],Rw[1][2],Rw[2][2]],sgn:def.s>0?-1:1,tilt:tl*180/Math.PI,kids:kids.map(k=>fr[k].name)})});
+ if(!conv.size||opt.dry)return res;
+ // ---- 1) data titik geometri pintu dikompensasi (game memakai posisi dummy, matriks frame anak diabaikan) ----
+ const src=u8.slice(),sv=new DataView(src.buffer),touched=new Set();
+ for(const c of conv.values())for(const a of c.kg){const A=c.kid.get(a.f),G=D1.geos[a.g];touched.add(a.g);
+  for(let i=0;i<G.nv;i++){const o=G.vOff+i*12,q=aApply(A,[sv.getFloat32(o,true),sv.getFloat32(o+4,true),sv.getFloat32(o+8,true)]);sv.setFloat32(o,q[0],true);sv.setFloat32(o+4,q[1],true);sv.setFloat32(o+8,q[2],true)}
+  if(G.hn)for(let i=0;i<G.nv;i++){const o=G.nOff+i*12,q=m3v(A.R,[sv.getFloat32(o,true),sv.getFloat32(o+4,true),sv.getFloat32(o+8,true)]);sv.setFloat32(o,q[0],true);sv.setFloat32(o+4,q[1],true);sv.setFloat32(o+8,q[2],true)}
+  const sc=aApply(A,[sv.getFloat32(G.sphOff,true),sv.getFloat32(G.sphOff+4,true),sv.getFloat32(G.sphOff+8,true)]);sv.setFloat32(G.sphOff,sc[0],true);sv.setFloat32(G.sphOff+4,sc[1],true);sv.setFloat32(G.sphOff+8,sc[2],true)}
+ // ---- 2) daftar frame baru: dummy induk disisipkan tepat sebelum door_xx_dummy; frame anak = identitas ----
+ const I12=aTo({R:[[1,0,0],[0,1,0],[0,0,1]],t:[0,0,0]}),nf=[],map=new Array(n),kidSet=new Set();conv.forEach(c=>c.kid.forEach((_,k)=>kidSet.add(k)));
+ for(let i=0;i<n;i++){const c=conv.get(i);if(c)nf.push({m:aTo(c.Lc),fl:fr[i].fl,par:null,oldPar:fr[i].par,isNew:true,name:c.name,ev:fex[i].v});map[i]=nf.length;
+  nf.push({m:c||kidSet.has(i)?I12:fr[i].m,fl:fr[i].fl,par:null,orig:i,doorOf:c?i:-1})}
+ nf.forEach((f,j)=>{if(f.isNew)f.par=map[f.oldPar];else if(f.doorOf>=0)f.par=j-1;else f.par=fr[f.orig].par<0?-1:map[fr[f.orig].par]});
+ const s=new B();s.u32(nf.length);nf.forEach(f=>{f.m.forEach(x=>s.f32(x));s.i32(f.par);s.u32(f.fl)});
+ const ex=nf.map(f=>f.isNew?ckv(3,ckv(0x253F2FE,ascii(f.name),f.ev),f.ev):src.slice(fex[f.orig].d-12,fex[f.orig].d+fex[f.orig].s));
+ const fl=ckv(0x0E,cat(ckv(1,s.get(),fst.v),...ex),flh.v),parts=[];
+ for(const k of ck){if(k.d===flh.d)parts.push(fl);
+  else if(k.t===0x14){const st=rwKids(src,k.d,k.d+k.s).find(x=>x.t===1),c=src.slice(k.d-12,k.d+k.s);new DataView(c.buffer).setUint32(st.d-(k.d-12),map[u32(st.d)],true);parts.push(c)}
+  else parts.push(src.slice(k.d-12,k.d+k.s))}
+ const out=cat(src.slice(0,top.d-12),ckv(0x10,cat(...parts),top.v),src.slice(top.d+top.s));
+ // ---- 3) pemeriksaan mandiri: bila ada yang tidak cocok, file asli dikembalikan tanpa perubahan ----
+ const D2=dffParse(out);if(D2.frames.length!==n+conv.size)throw new Error('jumlah frame hasil tidak cocok');
+ const probes=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[.3,-.7,.2]],near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<2e-4;
+ for(let i=0;i<n;i++){if(D2.frames[map[i]].name!==fr[i].name)throw new Error('nama frame berubah: '+fr[i].name);if(conv.has(i)||kidSet.has(i))continue;
+  for(const p of probes)if(!near(D1.world(p,i),D2.world(p,map[i])))throw new Error('posisi dunia frame berubah: '+(fr[i].name||i))}
+ if(D2.geos.length!==D1.geos.length)throw new Error('jumlah geometri berubah');
+ D1.geos.forEach((G,gi)=>{if(D2.geos[gi].frame!==(G.frame<0?-1:map[G.frame]))throw new Error('frame geometri '+gi+' tidak cocok')});
+ const g1=rwKids(u8,D1.gl.d,D1.gl.d+D1.gl.s).filter(k=>k.t===0x0F),g2=rwKids(out,D2.gl.d,D2.gl.d+D2.gl.s).filter(k=>k.t===0x0F);
+ if(g1.length!==g2.length)throw new Error('jumlah chunk geometri berubah');
+ g1.forEach((k,gi)=>{const a=u8.subarray(k.d-12,k.d+k.s),b=out.subarray(g2[gi].d-12,g2[gi].d+g2[gi].s);if(a.length!==b.length)throw new Error('ukuran geometri '+gi+' berubah');
+  const G=D1.geos[gi],skipR=[];if(touched.has(gi)){const o=k.d-12;skipR.push([G.vOff-o,G.vOff-o+G.nv*12],[G.sphOff-o,G.sphOff-o+12]);if(G.hn)skipR.push([G.nOff-o,G.nOff-o+G.nv*12])}
+  for(let j=0;j<a.length;j++){if(a[j]!==b[j]&&!skipR.some(r=>j>=r[0]&&j<r[1]))throw new Error('data geometri '+gi+' berubah di luar titik pintu')}});
+ for(const gi of touched){const G1=D1.geos[gi],G2=D2.geos[gi];if(G1.nv!==G2.nv||G1.tris.length!==G2.tris.length)throw new Error('jumlah titik/segitiga pintu berubah');
+  for(let i=0;i<G1.nv;i++)if(!near(D1.world(G1.pos[i],G1.frame),D2.world(G2.pos[i],map[G1.frame])))throw new Error('posisi titik pintu berubah (geometri '+gi+')')}
+ const names2=D2.frames.map(f=>f.name.toLowerCase()).filter(Boolean);if(new Set(names2).size!==names2.length&&new Set(fr.map(f=>f.name.toLowerCase()).filter(Boolean)).size===fr.filter(f=>f.name).length)throw new Error('nama frame kembar');
+ for(const[d,c]of conv){const j=map[d],Dn=D2.frames[j],Cn=D2.frames[j-1];
+  if(Dn.par!==j-1||Cn.par!==map[c.p0]||Cn.name!==c.name)throw new Error('hierarki pintu salah: '+fr[d].name);
+  if(!isIdent(aFrom(Dn.m).R)||Math.hypot(...Dn.m.slice(9))>1e-6)throw new Error('dummy pintu tidak identitas: '+fr[d].name);
+  for(const k of c.kid.keys()){const Kn=D2.frames[map[k]];if(Kn.par!==j||!isIdent(aFrom(Kn.m).R)||Math.hypot(...Kn.m.slice(9))>1e-6)throw new Error('frame anak pintu bukan identitas: '+fr[k].name)}
+  // simulasi game: putar dummy pada sumbu Z lokal; titik paling belakang pintu harus naik (turun bila arah dibalik)
+  const pt=c.gull?c.low:c.rear,L=Math.max(c.gull?c.H:c.len,0.3),al=(c.def.s>0?-0.9:0.9),Rz=[[Math.cos(al),-Math.sin(al),0],[Math.sin(al),Math.cos(al),0],[0,0,1]],vp=aApply(c.kid.get(pt.f),pt.p),Lw=aMul(W(c.p0),c.Lc),op=aApply(Lw,m3v(Rz,vp)),rs=aApply(Lw,vp),dz=op[2]-rs[2],dx=op[0]-rs[0];
+  if(!c.sw&&((c.gull||!opt.flip)?dz<0.05*L:dz>-0.05*L))throw new Error('uji arah angkat gagal pada '+fr[d].name);
+  if(c.gull){const out=c.def.s>0?dx<-0.01*L:dx>0.01*L;if(opt.flip?out:!out)throw new Error('uji arah buka dari samping gagal pada '+fr[d].name)}else if(c.sw){const good=dz>=0.03*L&&(c.def.s>0?dx<-0.05*L:dx>0.05*L);if(!opt.flip&&!good)throw new Error('uji arah buka (swan/butterfly) gagal pada '+fr[d].name)}else if(c.tl>0.03){if(c.def.s>0?dx>-0.01*L:dx<0.01*L)throw new Error('uji kemiringan keluar gagal pada '+fr[d].name)}else if(Math.abs(dx)>0.02*L)throw new Error('pintu bergeser ke samping pada '+fr[d].name)}
+ res.bytes=out;return res}
+// ---- Kap mesin (bonnet) & bagasi (boot) TERBALIK: engsel dipindah ke tepi seberang, arah putar dibalik (sumbu X lokal dummy dibalik 180 derajat) ----
+const PN={bonnet:{dm:'bonnet_dummy',n:'rv_bonnet',edge:'front',sg:1,pat:/^rv_bonnet(_\d+)?$/i},boot:{dm:'boot_dummy',n:'rv_boot',edge:'rear',sg:-1,pat:/^rv_boot(_\d+)?$/i}};
+const pnCfg=k=>({dm:n=>n.toLowerCase()===PN[k].dm,pat:PN[k].pat,hinge:(Lc,mn,mx,pts)=>{const ys=PN[k].edge==='front'?mn[1]:mx[1],len=mx[1]-mn[1];let sz=0,c=0;for(const q of pts)if(Math.abs(q[1]-ys)<=0.04*len){sz+=q[2];c++}return[Lc.t[0],ys,c?sz/c:Lc.t[2]]}});
+function dffPanel(u8,kind,opt){opt=opt||{};const R0={bytes:u8,panels:[],skipped:[],error:null,reverted:[]};
+ try{let base=u8;const rv=lamboRevert(u8,pnCfg(kind));if(rv.names.length){base=rv.bytes;R0.reverted=rv.names}R0.skipped=[...rv.skipped];
+  if(opt.mode==='std'){R0.bytes=base;return R0}
+  const r=panelRun(base,kind,opt);r.reverted=R0.reverted;r.skipped=[...R0.skipped,...r.skipped];return r}
+ catch(e){R0.error=e.message;R0.bytes=u8;R0.reverted=[];return R0}}
+function panelRun(u8,kind,opt){const P=PN[kind],res={bytes:u8,panels:[],skipped:[],error:null},dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=o=>dv.getUint32(o,true);
+ const top=rwKids(u8,0,u8.length).find(h=>h.t===0x10);if(!top)throw new Error('Bukan file DFF');
+ const ck=rwKids(u8,top.d,top.d+top.s),flh=ck.find(h=>h.t===0x0E);if(!flh)throw new Error('Daftar frame tidak ditemukan');
+ if(ck.some(h=>h.t===0x12||h.t===0x05))throw new Error('DFF berisi light/camera pada clump (belum didukung)');
+ const fk=rwKids(u8,flh.d,flh.d+flh.s),fst=fk.find(h=>h.t===1),fex=fk.filter(h=>h.t===3),n=fst?u32(fst.d):0;
+ if(!fst||fst.s!==4+n*56||fex.length!==n)throw new Error('Struktur frame tidak standar');
+ const fr=[],str=h=>{let s='';for(let q=h.d;q<h.d+h.s&&u8[q];q++)s+=String.fromCharCode(u8[q]);return s};
+ for(let i=0;i<n;i++){const p=fst.d+4+i*56,m=[];for(let k=0;k<12;k++)m.push(dv.getFloat32(p+k*4,true));let name='';for(const x of rwKids(u8,fex[i].d,fex[i].d+fex[i].s))if(x.t===0x253F2FE)name=str(x);fr.push({m,par:dv.getInt32(p+48,true),fl:u32(p+52),name})}
+ const d=fr.findIndex(f=>f.name.toLowerCase()===P.dm);if(d<0)return res;
+ const sk=r=>{res.skipped.push({name:fr[d].name,reason:r});return res},p0=fr[d].par;
+ const memo=[],W=i=>{if(memo[i])return memo[i];let dd=0,j=i;while(fr[j].par>=0&&dd++<256)j=fr[j].par;if(dd>=256)throw new Error('hierarki frame berputar');const L=aFrom(fr[i].m);return memo[i]=fr[i].par<0?L:aMul(W(fr[i].par),L)};
+ if(p0<0)return sk('tidak punya induk');if(p0>d)return sk('urutan frame tidak standar');
+ const LD=aFrom(fr[d].m);if(!isIdent(LD.R))return sk('rotasi dummy tidak standar');if(P.pat.test(fr[p0].name))return sk('sudah terbalik');
+ const kids=[];fr.forEach((g,i)=>{if(g.par===d)kids.push(i)});if(!kids.length)return sk('dummy tanpa anak (tidak ada panel)');if(kids.some(k=>fr.some(g=>g.par===k)))return sk('anak panel punya sub-frame');
+ const Rp=W(p0).R;if(!isOrtho(Rp))return sk('induk berskala/miring');
+ const atoms=[];for(const k of ck)if(k.t===0x14){const st=rwKids(u8,k.d,k.d+k.s).find(x=>x.t===1);if(!st)throw new Error('atomic rusak');const f=u32(st.d),g=u32(st.d+4);if(f>=n)throw new Error('indeks frame atomic tidak valid');atoms.push({f,g})}
+ const gref=new Map();atoms.forEach(a=>gref.set(a.g,(gref.get(a.g)||0)+1));const D1=dffParse(u8),kg=atoms.filter(a=>kids.includes(a.f));if(!kg.length)return sk('tidak ada geometri panel');
+ for(const a of kg){const G=D1.geos[a.g];if(!G||G.vOff===undefined||!G.pos||G.nv===undefined)return sk('geometri tidak terbaca');if(gref.get(a.g)!==1)return sk('geometri dipakai bersama frame lain');
+  const ex=rwKids(u8,G.h.d,G.h.d+G.h.s).find(x=>x.t===3),et=ex?rwKids(u8,ex.d,ex.d+ex.s).map(x=>x.t):[];if(et.includes(0x116)||et.includes(0x253F2F8))return sk('geometri punya data tambahan (skin/2dfx)')}
+ const WDi=aInv(W(d)),Q=[];let mnY=1e9,mxY=-1e9,far=null;
+ for(const a of kg){const G=D1.geos[a.g],M=aMul(WDi,W(a.f));for(const p of G.pos){const q=aApply(M,p);Q.push(q);mnY=Math.min(mnY,q[1]);mxY=Math.max(mxY,q[1])}}
+ const len=mxY-mnY;if(!(len>0.2))return sk('panel terlalu kecil');const yh=P.edge==='front'?mxY:mnY;let sz=0,cn=0;for(const q of Q)if(Math.abs(q[1]-yh)<=0.04*len){sz+=q[2];cn++}
+ const zh=cn?sz/cn:0,Rz180=[[-1,0,0],[0,-1,0],[0,0,1]],Lc={R:m3mul(m3inv(Rp),Rz180),t:m3v(LD.R,[0,yh,zh]).map((x,i)=>x+LD.t[i])},Lci=aInv(Lc);
+ if(!isOrtho(Lc.R))return sk('rotasi hasil tidak ortonormal');
+ const kid=new Map();for(const k of kids){const A=aMul(Lci,aMul(LD,aFrom(fr[k].m)));if(!isOrtho(A.R))return sk('frame panel berskala');kid.set(k,A)}
+ const names=new Set(fr.map(f=>f.name.toLowerCase()));let nm=P.n,cc=2;while(names.has(nm.toLowerCase()))nm=P.n+'_'+cc++;
+ // titik terjauh dari engsel (untuk simulasi)
+ for(const a of kg){const G=D1.geos[a.g],M=aMul(WDi,W(a.f));for(const p of G.pos){const q=aApply(M,p);if(!far||Math.abs(q[1]-yh)>Math.abs(far.y-yh))far={p,f:a.f,y:q[1]}}}
+ const Rw=m3mul(Rp,Lc.R),hinge=aApply(W(p0),Lc.t);
+ res.panels.push({dummy:fr[d].name,newName:nm,geos:kg.map(a=>a.g),hinge,axis:[Rw[0][0],Rw[1][0],Rw[2][0]],sgn:P.sg,len,kids:kids.map(k=>fr[k].name)});
+ if(opt.dry)return res;
+ const src=u8.slice(),sv=new DataView(src.buffer),touched=new Set();
+ for(const a of kg){const A=kid.get(a.f),G=D1.geos[a.g];touched.add(a.g);
+  for(let i=0;i<G.nv;i++){const o=G.vOff+i*12,q=aApply(A,[sv.getFloat32(o,true),sv.getFloat32(o+4,true),sv.getFloat32(o+8,true)]);sv.setFloat32(o,q[0],true);sv.setFloat32(o+4,q[1],true);sv.setFloat32(o+8,q[2],true)}
+  if(G.hn)for(let i=0;i<G.nv;i++){const o=G.nOff+i*12,q=m3v(A.R,[sv.getFloat32(o,true),sv.getFloat32(o+4,true),sv.getFloat32(o+8,true)]);sv.setFloat32(o,q[0],true);sv.setFloat32(o+4,q[1],true);sv.setFloat32(o+8,q[2],true)}
+  const sc=aApply(A,[sv.getFloat32(G.sphOff,true),sv.getFloat32(G.sphOff+4,true),sv.getFloat32(G.sphOff+8,true)]);sv.setFloat32(G.sphOff,sc[0],true);sv.setFloat32(G.sphOff+4,sc[1],true);sv.setFloat32(G.sphOff+8,sc[2],true)}
+ const I12=aTo({R:[[1,0,0],[0,1,0],[0,0,1]],t:[0,0,0]}),kidSet=new Set(kids),nf=[],map=new Array(n);
+ for(let i=0;i<n;i++){if(i===d)nf.push({m:aTo(Lc),fl:fr[i].fl,par:null,oldPar:fr[i].par,isNew:true,name:nm,ev:fex[i].v});map[i]=nf.length;nf.push({m:i===d||kidSet.has(i)?I12:fr[i].m,fl:fr[i].fl,par:null,orig:i,isD:i===d})}
+ nf.forEach((f,j)=>{if(f.isNew)f.par=map[f.oldPar];else if(f.isD)f.par=j-1;else f.par=fr[f.orig].par<0?-1:map[fr[f.orig].par]});
+ const s=new B();s.u32(nf.length);nf.forEach(f=>{f.m.forEach(x=>s.f32(x));s.i32(f.par);s.u32(f.fl)});
+ const ex=nf.map(f=>f.isNew?ckv(3,ckv(0x253F2FE,ascii(f.name),f.ev),f.ev):src.slice(fex[f.orig].d-12,fex[f.orig].d+fex[f.orig].s)),fl=ckv(0x0E,cat(ckv(1,s.get(),fst.v),...ex),flh.v),parts=[];
+ for(const k of ck){if(k.d===flh.d)parts.push(fl);
+  else if(k.t===0x14){const st=rwKids(src,k.d,k.d+k.s).find(x=>x.t===1),c=src.slice(k.d-12,k.d+k.s);new DataView(c.buffer).setUint32(st.d-(k.d-12),map[u32(st.d)],true);parts.push(c)}
+  else parts.push(src.slice(k.d-12,k.d+k.s))}
+ const out=cat(src.slice(0,top.d-12),ckv(0x10,cat(...parts),top.v),src.slice(top.d+top.s));
+ const D2=dffParse(out),near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<2e-4,probes=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[.3,-.7,.2]];
+ if(D2.frames.length!==n+1)throw new Error('jumlah frame hasil tidak cocok');
+ for(let i=0;i<n;i++){if(D2.frames[map[i]].name!==fr[i].name)throw new Error('nama frame berubah');if(i===d||kidSet.has(i))continue;for(const p of probes)if(!near(D1.world(p,i),D2.world(p,map[i])))throw new Error('posisi frame berubah: '+(fr[i].name||i))}
+ if(D2.geos.length!==D1.geos.length)throw new Error('jumlah geometri berubah');
+ D1.geos.forEach((G,gi)=>{if(D2.geos[gi].frame!==(G.frame<0?-1:map[G.frame]))throw new Error('frame geometri tidak cocok')});
+ const g1=rwKids(u8,D1.gl.d,D1.gl.d+D1.gl.s).filter(k=>k.t===0x0F),g2=rwKids(out,D2.gl.d,D2.gl.d+D2.gl.s).filter(k=>k.t===0x0F);if(g1.length!==g2.length)throw new Error('jumlah chunk geometri berubah');
+ g1.forEach((k,gi)=>{const a=u8.subarray(k.d-12,k.d+k.s),b=out.subarray(g2[gi].d-12,g2[gi].d+g2[gi].s);if(a.length!==b.length)throw new Error('ukuran geometri berubah');
+  const G=D1.geos[gi],skipR=[];if(touched.has(gi)){const o=k.d-12;skipR.push([G.vOff-o,G.vOff-o+G.nv*12],[G.sphOff-o,G.sphOff-o+12]);if(G.hn)skipR.push([G.nOff-o,G.nOff-o+G.nv*12])}
+  for(let j=0;j<a.length;j++)if(a[j]!==b[j]&&!skipR.some(r=>j>=r[0]&&j<r[1]))throw new Error('data geometri berubah di luar titik panel')});
+ for(const gi of touched){const G1=D1.geos[gi],G2=D2.geos[gi];if(G1.nv!==G2.nv||G1.tris.length!==G2.tris.length)throw new Error('jumlah titik/segitiga berubah');for(let i=0;i<G1.nv;i++)if(!near(D1.world(G1.pos[i],G1.frame),D2.world(G2.pos[i],map[G1.frame])))throw new Error('posisi titik panel berubah')}
+ const names2=D2.frames.map(f=>f.name.toLowerCase()).filter(Boolean);if(new Set(names2).size!==names2.length&&new Set(fr.map(f=>f.name.toLowerCase()).filter(Boolean)).size===fr.filter(f=>f.name).length)throw new Error('nama frame kembar');
+ const j=map[d],Dn=D2.frames[j],Cn=D2.frames[j-1];if(Dn.par!==j-1||Cn.par!==map[p0]||Cn.name!==nm)throw new Error('hierarki salah');
+ if(!isIdent(aFrom(Dn.m).R)||Math.hypot(...Dn.m.slice(9))>1e-6)throw new Error('dummy tidak identitas');
+ for(const k of kids){const Kn=D2.frames[map[k]];if(Kn.par!==j||!isIdent(aFrom(Kn.m).R)||Math.hypot(...Kn.m.slice(9))>1e-6)throw new Error('frame anak panel bukan identitas')}
+ // simulasi game: putar dummy pada sumbu X lokal (bonnet +, boot -); tepi yang jauh dari engsel harus NAIK
+ const al=P.sg*0.9,Rx=[[1,0,0],[0,Math.cos(al),-Math.sin(al)],[0,Math.sin(al),Math.cos(al)]],vp=aApply(kid.get(far.f),far.p),Lw=aMul(W(p0),Lc),dz=aApply(Lw,m3v(Rx,vp))[2]-aApply(Lw,vp)[2];
+ if(dz<0.05*len)throw new Error('uji arah buka gagal ('+P.dm+')');
+ res.bytes=out;return res}
+// ---- Diagnosis & perbaikan UV ----
+const uvOf=(m,t)=>t[1]>=0&&t[1]<m.VT.length?m.VT[t[1]]:null;
+const uvOk=u=>u.every(x=>x&&isFinite(x[0])&&isFinite(x[1]));
+const uvArea=u=>(u[1][0]-u[0][0])*(u[2][1]-u[0][1])-(u[2][0]-u[0][0])*(u[1][1]-u[0][1]);
+const cross3=(u,w)=>[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],sub3=(b,a)=>[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+function uvOverlap(U){const S=256,occ=new Uint8Array(S*S);let tot=0,ov=0,work=0;
+ for(const p of U){const xs=p.map(q=>q[0]*S),ys=p.map(q=>q[1]*S),x0=Math.max(0,Math.floor(Math.min(...xs))),x1=Math.min(S-1,Math.ceil(Math.max(...xs))),y0=Math.max(0,Math.floor(Math.min(...ys))),y1=Math.min(S-1,Math.ceil(Math.max(...ys)));
+  if((x1-x0+1)*(y1-y0+1)>4096)continue;if((work+=(x1-x0+1)*(y1-y0+1))>4e7)break;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5,d1=(px-xs[1])*(ys[0]-ys[1])-(xs[0]-xs[1])*(py-ys[1]),d2=(px-xs[2])*(ys[1]-ys[2])-(xs[1]-xs[2])*(py-ys[2]),d3=(px-xs[0])*(ys[2]-ys[0])-(xs[2]-xs[0])*(py-ys[0]);
+   if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))){tot++;if(occ[y*S+x])ov++;occ[y*S+x]=1}}}
+ return tot?ov/tot:0}
+function uvDiag(m,name){const T=m.groups.get(name),n=T.length;let miss=0,bad=0,deg=0,out=0,a=1e9,b=-1e9,c=1e9,d=-1e9;const dens=[],inU=[];
+ for(const tri of T){const u=tri.map(t=>uvOf(m,t));if(u.some(x=>!x)){miss++;continue}if(!uvOk(u)){bad++;continue}
+  const A2=Math.abs(uvArea(u))/2;if(A2<1e-10)deg++;else{const P=tri.map(t=>m.V[t[0]]),x=cross3(sub3(P[1],P[0]),sub3(P[2],P[0])),A3=Math.hypot(x[0],x[1],x[2])/2;if(A3>1e-12)dens.push(A2/A3)}
+  let o=false;for(const x of u){if(x[0]<-0.001||x[0]>1.001||x[1]<-0.001||x[1]>1.001)o=true;a=Math.min(a,x[0]);b=Math.max(b,x[0]);c=Math.min(c,x[1]);d=Math.max(d,x[1])}if(o)out++;else if(A2>=1e-10)inU.push(u)}
+ let stretch=0;if(dens.length>8){const s=[...dens].sort((x,y)=>x-y),med=s[s.length>>1];let k=0;for(const x of dens)if(x<med/8||x>med*8)k++;stretch=k/dens.length}
+ return{n,miss,bad,deg,out,stretch,overlap:uvOverlap(inU),span:[b-a,d-c]}}
+function uvPlan(m,name,level){const d=uvDiag(m,name),n=d.n,broken=(d.miss+d.bad+d.deg)/n,oo=d.out/n,pc=x=>Math.round(x*100)+'%',tile=d.span[0]<=1.001&&d.span[1]<=1.001;let mode='',why='UV normal';
+ if(broken>=0.5){mode='gen';why='UV hilang/rusak '+pc(broken)+' \u2192 dibuat ulang'}
+ else if(level>=2&&(broken>0||d.stretch>=0.1||oo>=0.05||d.overlap>=0.15)){mode='gen';why='UV bermasalah (rusak '+pc(broken)+', melar '+pc(d.stretch)+', di luar 0\u20131 '+pc(oo)+', tumpang tindih '+pc(d.overlap)+') \u2192 dibuat ulang'}
+ else if(level>=1&&(d.stretch>=0.25||(broken>0&&oo>=0.3&&!tile))){mode='gen';why='UV melar/berantakan (melar '+pc(d.stretch)+', di luar 0\u20131 '+pc(oo)+') \u2192 dibuat ulang'}
+ else if(broken>0&&oo>=0.05&&tile){mode='shift';why='UV bergeser + sebagian rusak ('+pc(broken)+') \u2192 digeser & bagian rusak diperbaiki'}
+ else if(broken>0){mode='fixbad';why='sebagian UV rusak ('+pc(broken)+') \u2192 hanya bagian rusak diperbaiki'}
+ else if(oo>=0.05){if(tile){mode='shift';why='UV bergeser di luar 0\u20131 \u2192 digeser'}else if(level>=1&&oo>=0.3){mode='wrap';why='UV tersebar di banyak tile \u2192 dilipat ke 0\u20131'}else why='UV melewati 0\u20131 (mungkin tiling disengaja, dibiarkan)'}
+ if(!mode&&d.overlap>=0.15)why+=' (tumpang tindih '+pc(d.overlap)+', mungkin mirror disengaja)';
+ return{...d,mode,why}}
+// ---- UV template mobil (gaya template skin): tampak depan, belakang, sisi kiri/kanan, atas, bawah ----
+const TPL_RE=/(_remap|_winstick|_winds|_windows?)$/i;
+let TPL_CTR=true;
+const TPL_PROJ={fr:p=>[-p[0],-p[2]],rr:p=>[p[0],-p[2]],sl:p=>[-p[1],-p[2]],sr:p=>[-p[1],TPL_CTR?p[2]:-p[2]],top:p=>[-p[1],-p[0]],bot:p=>[-p[1],p[0]]};
+const TPL_F={bot:0.4},CL=[[0.004,9,0,0.004,0],[0.008,9,0,0.015,0.004],[0.03,0.0012,0,0.05,0.008],[0.06,0.002,0,0.1,0.014]];
+function tplView(n,al){if(al){let b=null,bs=-1e9;for(const[k,v]of[['sr',n[0]],['sl',-n[0]],['fr',n[1]],['rr',-n[1]],['top',n[2]*1.1],['bot',-n[2]*1.1]])if(al.has(k)&&v>bs){bs=v;b=k}return b||'top'}const ax=Math.abs(n[0]),ay=Math.abs(n[1]),az=Math.abs(n[2]);
+ if(az>=0.75)return n[2]>=0?'top':'bot';if(ax>=ay)return n[0]>=0?'sr':'sl';return n[1]>=0?'fr':'rr'}
+function tplNormal(t){const x=cross3(sub3(t[1],t[0]),sub3(t[2],t[0])),l=Math.hypot(x[0],x[1],x[2]);return l>1e-20?[x[0]/l,x[1]/l,x[2]/l]:[0,0,1]}
+function tplClassify(P,pass,v0){const n=P.length;let v=v0?v0.slice():P.map(t=>tplView(tplNormal(t)));if(!pass||n<3)return v;
+ const N=P.map(tplNormal),alg=(w,q)=>w==='sr'||w==='sl'?Math.abs(q[0]):w==='fr'||w==='rr'?Math.abs(q[1]):Math.abs(q[2]);
+ const vk=p=>Math.round(p[0]*1e4)+','+Math.round(p[1]*1e4)+','+Math.round(p[2]*1e4),E=new Map();
+ for(let i=0;i<n;i++)for(let k=0;k<3;k++){const a=vk(P[i][k]),b=vk(P[i][(k+1)%3]),e=a<b?a+'|'+b:b+'|'+a,l=E.get(e);if(l)l.push(i);else E.set(e,[i])}
+ const adj=Array.from({length:n},()=>[]);for(const l of E.values())if(l.length>1)for(const x of l)for(const y of l)if(x!==y)adj[x].push(y);
+ for(let it=0;it<pass;it++){const nv=v.slice();let ch=0;
+  for(let i=0;i<n;i++){const a=adj[i];if(a.length<2)continue;const cnt={};for(const j of a)cnt[v[j]]=(cnt[v[j]]||0)+1;const own=cnt[v[i]]||0;let best=v[i],bc=own;for(const k in cnt)if(cnt[k]>bc){best=k;bc=cnt[k]}
+   if(best!==v[i]&&bc>=2&&bc>own&&alg(best,N[i])>=((best==='top'||best==='bot')?0.7:0.5)){nv[i]=best;ch++}}
+  v=nv;if(!ch)break}
+ return v}
+// Plist: [[ [p0,p1,p2],... ], ...] dalam koordinat mobil (X kanan, Y depan, Z atas)
+function tplZ(Plist,occF,tolF){if(!occF)return()=>true;
+ const tf=Plist.map(L=>{const f=new Float32Array(L.length*9);L.forEach((t,i)=>{for(let k=0;k<3;k++){f[i*9+k*3]=t[k][0];f[i*9+k*3+1]=t[k][1];f[i*9+k*3+2]=t[k][2]}});return f});
+ const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],bnd=f=>{for(let i=0;i<f.length;i+=3)for(let k=0;k<3;k++){const v=f[i+k];if(v<mn[k])mn[k]=v;if(v>mx[k])mx[k]=v}};tf.forEach(bnd);bnd(occF);
+ const G=400,AX={sr:[1,2,0,1],sl:[1,2,0,-1],fr:[0,2,1,1],rr:[0,2,1,-1],top:[0,1,2,1],bot:[0,1,2,-1]},OPP={sr:'sl',sl:'sr',fr:'rr',rr:'fr',top:'bot',bot:'top'},BUF={};
+ for(const v in AX){const[ax,ay,az,sg]=AX[v],ox=mn[ax],oy=mn[ay],sx=(G-1)/((mx[ax]-mn[ax])||1),sy=(G-1)/((mx[ay]-mn[ay])||1),buf=new Float32Array(G*G).fill(-1e9);
+  const ras=f=>{for(let o=0;o<f.length;o+=9){const X0=(f[o+ax]-ox)*sx,Y0=(f[o+ay]-oy)*sy,Z0=f[o+az]*sg,X1=(f[o+3+ax]-ox)*sx,Y1=(f[o+3+ay]-oy)*sy,Z1=f[o+3+az]*sg,X2=(f[o+6+ax]-ox)*sx,Y2=(f[o+6+ay]-oy)*sy,Z2=f[o+6+az]*sg;
+   const x0=Math.max(0,Math.floor(Math.min(X0,X1,X2))),x1=Math.min(G-1,Math.floor(Math.max(X0,X1,X2))),y0=Math.max(0,Math.floor(Math.min(Y0,Y1,Y2))),y1=Math.min(G-1,Math.floor(Math.max(Y0,Y1,Y2)));if(x1<x0||y1<y0)continue;
+   const den=(Y1-Y2)*(X0-X2)+(X2-X1)*(Y0-Y2);
+   if((x1-x0+1)*(y1-y0+1)<=4||Math.abs(den)<1e-9){const z=Math.max(Z0,Z1,Z2);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=y*G+x;if(z>buf[k])buf[k]=z}continue}
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=x+.5,py=y+.5,a=((Y1-Y2)*(px-X2)+(X2-X1)*(py-Y2))/den,b=((Y2-Y0)*(px-X2)+(X0-X2)*(py-Y2))/den,c=1-a-b;if(a<-.03||b<-.03||c<-.03)continue;const z=a*Z0+b*Z1+c*Z2,k=y*G+x;if(z>buf[k])buf[k]=z}}};
+  tf.forEach(ras);ras(occF);BUF[v]={buf,ax,ay,az,sg,ox,oy,sx,sy,tol:((mx[az]-mn[az])||1)*tolF}}
+ return(li,i,v)=>{const q=BUF[v],f=tf[li],o=i*9,cx=(f[o+q.ax]+f[o+3+q.ax]+f[o+6+q.ax])/3,cy=(f[o+q.ay]+f[o+3+q.ay]+f[o+6+q.ay])/3,cz=(f[o+q.az]+f[o+3+q.az]+f[o+6+q.az])/3*q.sg,x=Math.min(G-1,Math.max(0,Math.floor((cx-q.ox)*q.sx))),y=Math.min(G-1,Math.max(0,Math.floor((cy-q.oy)*q.sy)));return q.buf[y*G+x]<=cz+q.tol}}
+function tplQ(v,p,u,XE){const q=TPL_PROJ[v](p);if(u&&(v==='sl'||v==='sr')){const k=Math.min(XE.b.length-1,Math.max(0,Math.floor((p[1]-XE.y0)/XE.bw)));q[1]+=u*0.15*Math.max(0,XE.b[k]-Math.abs(p[0]))*(v==='sl'?-1:(TPL_CTR?1:-1))}return q}
+function tplPrep(Plist,pass,cl,ex){const B={};ex=ex||{};
+ const nm=ex.names||[],tx=ex.tex||[],lv=cl===undefined?1:cl,CM=[4,12,25,45,60][lv]||12;
+ const kind=Plist.map((L,li)=>{const n=nm[li]||'',t=tx[li]||'';return /bonnet|hood|boot|trunk|roof/i.test(n)?'lid':/door/i.test(n)?'door':/bump/i.test(n)?'bump':(/windscreen|windshield|glass|window/i.test(n)||/_wind(ows?|s|stick)$/i.test(t))?'glass':/wing|fender|mudguard/i.test(n)?'wing':/extra|spoiler/i.test(n)?'extra':'shell'});
+ const Nn=Plist.map(L=>L.map(tplNormal)),C=Plist.map(L=>L.map(t=>[(t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3,(t[0][2]+t[1][2]+t[2][2])/3]));
+ const mn=[1e9,1e9,1e9],mxv=[-1e9,-1e9,-1e9];C.forEach(L=>L.forEach(c=>{for(let k=0;k<3;k++){if(c[k]<mn[k])mn[k]=c[k];if(c[k]>mxv[k])mxv[k]=c[k]}}));
+ const ctr=mn.map((v,k)=>(v+mxv[k])/2),ymin=mn[1],ymax=mxv[1],Ly=(ymax-ymin)||1,yc=(ymin+ymax)/2,xa=[];C.forEach(L=>L.forEach(c=>xa.push(Math.abs(c[0]))));xa.sort((a,b)=>a-b);const Xo=xa.length?xa[Math.min(xa.length-1,Math.floor(xa.length*0.995))]:1;
+ const cls=Plist.map((L,li)=>L.map((t,i)=>{const n=Nn[li][i],c=C[li][i],ax=Math.abs(n[0]),ay=Math.abs(n[1]),az=Math.abs(n[2]),k=kind[li];
+  if(az>=0.75){if(k==='lid')return'top';if(k==='bump')return c[1]>=yc?'fr':'rr';return n[2]>=0?'top':'bot'}
+  if(ax>=ay)return Math.abs(c[0])<0.1*Xo?(n[0]>=0?'sr':'sl'):(c[0]>=0?'sr':'sl');
+  return Math.abs(c[1]-yc)<0.1*Ly?(n[1]>=0?'fr':'rr'):(c[1]>=yc?'fr':'rr')}));
+ const unf=Plist.map(L=>new Uint8Array(L.length)),fv=Plist.map(L=>new Array(L.length).fill(null)),lids=[];
+ Plist.forEach((L,li)=>{if(kind[li]!=='lid'||/roof/i.test(nm[li]||'')||!L.length)return;const cx=[];L.forEach((t,i)=>{cx.push(Math.abs(C[li][i][0]))});cx.sort((a,b)=>a-b);lids.push({hx:cx[Math.min(cx.length-1,Math.floor(cx.length*0.97))]})});
+ const hxL=lids.length?Math.min(...lids.map(d=>d.hx))*0.95:0.62*Xo,endZ=0.08*Ly;
+ Plist.forEach((L,li)=>{const k=kind[li];if(k==='lid'||k==='door'||k==='bump'||k==='glass'||k==='extra')return;L.forEach((t,i)=>{if(cls[li][i]!=='top'&&cls[li][i]!=='bot')return;const c=C[li][i];
+  if(k==='wing'){fv[li][i]=c[0]>=0?'sr':'sl';unf[li][i]=1;return}
+  if(c[1]>ymax-endZ||c[1]<ymin+endZ){fv[li][i]=c[1]>=yc?'fr':'rr';return}
+  if(Math.abs(c[0])>=hxL){fv[li][i]=c[0]>=0?'sr':'sl';unf[li][i]=1}})});
+ const adj=Plist.map(L=>{const mp=new Map(),a=L.map(()=>[]);L.forEach((t,i)=>{for(const p of t){const k=Math.round(p[0]*1000)+','+Math.round(p[1]*1000)+','+Math.round(p[2]*1000);let l=mp.get(k);if(!l)mp.set(k,l=[]);l.push(i)}});mp.forEach(l=>{if(l.length>64)return;for(const i of l)for(const j of l)if(i!==j)a[i].push(j)});return a});
+ const hid=Plist.map(L=>new Uint8Array(L.length)),vis=ex.outer?tplZ(Plist,ex.occ||null,0.02):null,OPP={sr:'sl',sl:'sr',fr:'rr',rr:'fr',top:'bot',bot:'top'};
+ Plist.forEach((L,li)=>{const k=kind[li];if(k==='lid'||k==='bump')return;L.forEach((t,i)=>{const v0=cls[li][i];
+  if(k==='door'){if(v0==='top'||v0==='bot'||v0==='fr'||v0==='rr')hid[li][i]=1;return}
+  if(k==='glass'){if(v0==='bot'){if(C[li][i][2]>=ctr[2])cls[li][i]='top';else hid[li][i]=1}return}
+  if(k==='wing'){if(v0==='bot')hid[li][i]=1;return}
+  if(!vis)return;
+  if(fv[li][i]){if(!vis(li,i,'top'))hid[li][i]=1;return}
+  const ok=[v0,OPP[v0]].filter(v=>v!=='bot'&&vis(li,i,v));if(!ok.length){hid[li][i]=1;return}
+  cls[li][i]=ok[0]})});
+ for(let ps=0;ps<2;ps++)Plist.forEach((L,li)=>{const k=kind[li];if(k!=='shell'&&k!=='extra')return;const a=adj[li];for(let i=0;i<L.length;i++){if(!hid[li][i])continue;let c=0;const cn={};for(const j of a[i]){if(hid[li][j])continue;const ni=Nn[li][i],nj=Nn[li][j];if(ni[0]*nj[0]+ni[1]*nj[1]+ni[2]*nj[2]>=0.8){c++;cn[cls[li][j]]=(cn[cls[li][j]]||0)+1}}
+  if(c>=3){let b=null,bv=0;for(const v in cn)if(cn[v]>bv){bv=cn[v];b=v}hid[li][i]=0;cls[li][i]=b}}});
+ Plist.forEach((L,li)=>{cls[li]=tplClassify(L,6,cls[li])});
+ cls.forEach((c,li)=>c.forEach((v,i)=>{const k=kind[li];if(fv[li][i])c[i]=fv[li][i];else if(k==='door'&&(v==='top'||v==='bot'||v==='fr'||v==='rr'))hid[li][i]=1;else if((k==='glass'||k==='wing')&&v==='bot'&&!(k==='glass'&&C[li][i][2]>=ctr[2]))hid[li][i]=1;else if(ex.outer&&v==='bot'&&k!=='lid'&&k!=='bump')hid[li][i]=1;else if(lv>=4&&k==='door'&&Nn[li][i][0]*(C[li][i][0]>=0?1:-1)<0.2)hid[li][i]=1;else if(lv>=4&&k==='lid'&&Nn[li][i][2]<-0.15)hid[li][i]=1}));
+ const str=Plist.map(L=>new Uint8Array(L.length)),thinQ=t=>{const e=[0,1,2].map(q=>Math.hypot(t[(q+1)%3][0]-t[q][0],t[(q+1)%3][1]-t[q][1],t[(q+1)%3][2]-t[q][2])),m=Math.max(...e),u=[t[1][0]-t[0][0],t[1][1]-t[0][1],t[1][2]-t[0][2]],w=[t[2][0]-t[0][0],t[2][1]-t[0][1],t[2][2]-t[0][2]],A=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])/2;return m>1e-9?A/(m*m):0};
+ Plist.forEach((L,li)=>{const k=kind[li];if(k!=='shell'&&k!=='extra')return;const a=adj[li],seen=new Uint8Array(L.length);
+  for(let s0=0;s0<L.length;s0++){if(seen[s0]||hid[li][s0])continue;const comp=[s0],st=[s0];seen[s0]=1;while(st.length){const i=st.pop();for(const j of a[i])if(!seen[j]&&!hid[li][j]){seen[j]=1;st.push(j);comp.push(j)}}
+   let thin=lv>=1&&comp.length<150;if(thin)for(const i of comp)if(thinQ(L[i])>=0.02){thin=false;break}
+   if(comp.length<CM||thin)for(const i of comp)str[li][i]=1}});
+ if(lv>=2)Plist.forEach((L,li)=>{const k=kind[li];if(k!=='shell'&&k!=='extra')return;const a=adj[li],th=L.map((t,i)=>!hid[li][i]&&!str[li][i]&&thinQ(t)<0.03),seen=new Uint8Array(L.length);
+  for(let s0=0;s0<L.length;s0++){if(seen[s0]||!th[s0])continue;const comp=[s0],st=[s0];seen[s0]=1;while(st.length){const i=st.pop();for(const j of a[i])if(!seen[j]&&th[j]){seen[j]=1;st.push(j);comp.push(j)}}
+   if(comp.length>=4&&comp.length<150)for(const i of comp)str[li][i]=1}});
+ const stray=Plist.map((L,li)=>Uint8Array.from(hid[li],(h,i)=>(h||str[li][i])?1:0));
+ if(lv>=4)Plist.forEach((L,li)=>{const k=kind[li];if(k!=='shell'&&k!=='extra'&&k!=='wing')return;const a=adj[li],seen=new Uint8Array(L.length),ar=L.map(t=>{const x=cross3(sub3(t[1],t[0]),sub3(t[2],t[0]));return Math.hypot(x[0],x[1],x[2])/2}),cs=[];let tot=0;
+  for(let s0=0;s0<L.length;s0++){if(seen[s0]||stray[li][s0])continue;const comp=[s0],st=[s0];seen[s0]=1;let A=0;while(st.length){const i=st.pop();A+=ar[i];for(const j of a[i])if(!seen[j]&&!stray[li][j]){seen[j]=1;st.push(j);comp.push(j)}}cs.push({comp,A});tot+=A}
+  cs.sort((p,q)=>q.A-p.A);cs.forEach((c,ci)=>{if(ci<2)return;if(c.A<0.04*tot||c.comp.length<200)for(const i of c.comp)stray[li][i]=1})});
+ const NB=80,bw=Ly/NB,xb=Array.from({length:NB},()=>[]);
+ Plist.forEach((L,li)=>L.forEach((t,i)=>{const v=cls[li][i];if(stray[li][i]||fv[li][i]||(v!=='sr'&&v!=='sl'))return;xb[Math.min(NB-1,Math.max(0,Math.floor((C[li][i][1]-ymin)/bw)))].push(Math.abs(C[li][i][0]))}));
+ const XEb=xb.map(a=>{if(a.length<5)return null;a.sort((p,q)=>p-q);return a[Math.floor(a.length*0.95)]});
+ for(let k=0;k<NB;k++)if(XEb[k]===null){let d=1,v=null;while(d<NB&&v===null){v=XEb[k-d]!=null?XEb[k-d]:(XEb[k+d]!=null?XEb[k+d]:null);d++}XEb[k]=v!==null?v:Xo}
+ const XE={y0:ymin,bw,b:XEb};
+ Plist.forEach((L,li)=>L.forEach((t,i)=>{if(stray[li][i])return;const v=cls[li][i],b=B[v]||(B[v]={a0:1e9,a1:-1e9,b0:1e9,b1:-1e9});for(const p of t){const q=tplQ(v,p,unf[li][i],XE);b.a0=Math.min(b.a0,q[0]);b.a1=Math.max(b.a1,q[0]);b.b0=Math.min(b.b0,q[1]);b.b1=Math.max(b.b1,q[1])}}));
+ const rows=[['fr','rr'],['sr'],['top'],['sl'],['bot']].map(r=>r.filter(v=>B[v])).filter(r=>r.length);if(!rows.length)throw new Error('Tidak ada segitiga');
+ const g=0.014,m=0.012,wu=v=>(B[v].a1-B[v].a0+1e-6)*(TPL_F[v]||1),hu=v=>(B[v].b1-B[v].b0+1e-6)*(TPL_F[v]||1);
+ let s=1e9,sumH=0;for(const r of rows){const sw=r.reduce((a,v)=>a+wu(v),0);s=Math.min(s,(1-2*m-(r.length-1)*g)/sw);sumH+=Math.max(...r.map(hu))}
+ s=Math.min(s,(1-2*m-(rows.length-1)*g)/sumH);
+ const V={},tot=sumH*s+(rows.length-1)*g;let y=Math.max(m,(1-tot)/2);
+ for(const r of rows){const rw=r.reduce((a,v)=>a+wu(v)*s,0)+(r.length-1)*g;let x=(1-rw)/2;
+  for(const v of r){V[v]={a0:B[v].a0,b0:B[v].b0,x,y,f:(TPL_F[v]||1)*s,w:wu(v)*s,h:hu(v)*s};x+=wu(v)*s+g}
+  y+=Math.max(...r.map(hu))*s+g}
+ return{s,V,rows,cls,stray,hid,unf,XE}}
+function tplApply(L,li,P,dx){const R=new Float32Array(P.length*6);
+ const fw=Object.values(L.V)[0]||{x:.5,y:.5,w:0,h:0};P.forEach((t,i)=>{const v=L.cls[li][i],sy=L.stray[li][i],w=L.V[v]||{a0:0,b0:0,f:0,x:fw.x+fw.w/2,y:fw.y+fw.h/2,w:0,h:0},cl=(u,vv)=>[Math.min(w.x+w.w,Math.max(w.x,u)),Math.min(w.y+w.h,Math.max(w.y,vv))];let f0=null;t.forEach((p,k)=>{const q=tplQ(v,p,L.unf?L.unf[li][i]:0,L.XE);let u=(q[0]-w.a0)*w.f+w.x,vv=(q[1]-w.b0)*w.f+w.y;if(sy){u=fw.x+fw.w/2;vv=fw.y+fw.h/2}R[i*6+k*2]=u;R[i*6+k*2+1]=dx?vv:1-vv})});return R}
+// smart unwrap: pecah jadi pulau, proyeksikan, susun tanpa tumpang tindih. P: [[p0,p1,p2],...]
+function smartUV(P,dx){const n=P.length,N=[],Ar=new Float64Array(n);
+ for(let i=0;i<n;i++){const x=cross3(sub3(P[i][1],P[i][0]),sub3(P[i][2],P[i][0])),l=Math.hypot(x[0],x[1],x[2]);Ar[i]=l/2;N.push(l>1e-20?[x[0]/l,x[1]/l,x[2]/l]:[0,0,1])}
+ const vk=p=>Math.round(p[0]*1e4)+','+Math.round(p[1]*1e4)+','+Math.round(p[2]*1e4),E=new Map();
+ for(let i=0;i<n;i++)for(let k=0;k<3;k++){const a=vk(P[i][k]),b=vk(P[i][(k+1)%3]),e=a<b?a+'|'+b:b+'|'+a,l=E.get(e);if(l)l.push(i);else E.set(e,[i])}
+ const adj=Array.from({length:n},()=>[]);for(const l of E.values())if(l.length>1)for(const x of l)for(const y of l)if(x!==y)adj[x].push(y);
+ const ch=new Int32Array(n).fill(-1),C=[],ord=[...Array(n).keys()].sort((i,j)=>Ar[j]-Ar[i]);
+ for(const s of ord){if(ch[s]>=0)continue;const id=C.length,c={t:[s],n:[N[s][0]*Ar[s],N[s][1]*Ar[s],N[s][2]*Ar[s]]};C.push(c);ch[s]=id;const st=[s];
+  while(st.length){const t=st.pop();for(const q of adj[t]){if(ch[q]>=0)continue;const l=Math.hypot(c.n[0],c.n[1],c.n[2])||1,d1=(N[q][0]*c.n[0]+N[q][1]*c.n[1]+N[q][2]*c.n[2])/l,d2=N[q][0]*N[t][0]+N[q][1]*N[t][1]+N[q][2]*N[t][2];
+   if(d1>0.5&&d2>0.75){ch[q]=id;c.t.push(q);c.n[0]+=N[q][0]*Ar[q];c.n[1]+=N[q][1]*Ar[q];c.n[2]+=N[q][2]*Ar[q];st.push(q)}}}}
+ const R=new Float32Array(n*6),rect=[];
+ C.forEach(c=>{const nz=Math.hypot(c.n[0],c.n[1],c.n[2]),nn=nz>1e-12?c.n.map(x=>x/nz):[0,0,1],up=Math.abs(nn[2])>0.95?[0,1,0]:[0,0,1];let r=cross3(up,nn);const rl=Math.hypot(r[0],r[1],r[2])||1;r=r.map(x=>x/rl);const w=cross3(nn,r);
+  let a=1e9,b=-1e9,cc=1e9,d=-1e9;for(const t of c.t)for(let k=0;k<3;k++){const p=P[t][k],u=p[0]*r[0]+p[1]*r[1]+p[2]*r[2],v=p[0]*w[0]+p[1]*w[1]+p[2]*w[2];R[t*6+k*2]=u;R[t*6+k*2+1]=v;a=Math.min(a,u);b=Math.max(b,u);cc=Math.min(cc,v);d=Math.max(d,v)}
+  rect.push({c,a,cc,w:Math.max(b-a,1e-6),h:Math.max(d-cc,1e-6)})});
+ const mg=0.004,so=rect.map((r,i)=>i).sort((i,j)=>rect[j].h-rect[i].h),pos=new Array(rect.length);
+ const fit=k=>{let x=0,y=0,rh=0;for(const i of so){const w=rect[i].w*k+mg,h=rect[i].h*k+mg;if(w>1)return false;if(x+w>1){x=0;y+=rh;rh=0}pos[i]=[x,y];x+=w;rh=Math.max(rh,h)}return y+rh<=1};
+ let sum=0;rect.forEach(r=>sum+=r.w*r.h);let lo=0,hi=2/Math.sqrt(Math.max(sum,1e-12));for(let it=0;it<40;it++){const mid=(lo+hi)/2;if(fit(mid))lo=mid;else hi=mid}fit(lo);
+ rect.forEach((r,i)=>{for(const t of r.c.t)for(let k=0;k<3;k++){const u=(R[t*6+k*2]-r.a)*lo+pos[i][0]+mg/2,v=(R[t*6+k*2+1]-r.cc)*lo+pos[i][1]+mg/2;R[t*6+k*2]=u;R[t*6+k*2+1]=dx?1-v:v}});
+ return R}
+function uvCompute(m,name,mode,dx){if(!mode)return null;const T=m.groups.get(name),n=T.length;
+ if(mode==='gen')return smartUV(T.map(tri=>tri.map(t=>m.V[t[0]])),dx);
+ const R=new Float32Array(n*6),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+ for(const v of m.V)for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],v[i]);mx[i]=Math.max(mx[i],v[i])}const sp=mn.map((q,i)=>(mx[i]-q)||1);
+ const gen=tri=>{const p=tri.map(t=>m.V[t[0]]),x=cross3(sub3(p[1],p[0]),sub3(p[2],p[0])).map(Math.abs),ax=x[0]>=x[1]&&x[0]>=x[2]?0:x[1]>=x[2]?1:2,[i,j]=ax==0?[1,2]:ax==1?[0,2]:[0,1];
+  return p.map(q=>{const v=(q[j]-mn[j])/sp[j];return[(q[i]-mn[i])/sp[i],dx?1-v:v]})};
+ const U=T.map(tri=>tri.map(t=>uvOf(m,t))),val=U.map(u=>uvOk(u)&&Math.abs(uvArea(u))>=1e-10),vok=U.map(u=>uvOk(u));
+ let a=1e9,b=-1e9,c=1e9,d=-1e9;U.forEach((u,i)=>{if(vok[i])u.forEach(x=>{a=Math.min(a,x[0]);b=Math.max(b,x[0]);c=Math.min(c,x[1]);d=Math.max(d,x[1])})});
+ let su=-Math.floor(a+1e-6),sv=-Math.floor(c+1e-6);if(b+su>1.0001)su=-a;if(d+sv>1.0001)sv=-c;
+ T.forEach((tri,i)=>{let u=U[i];const bad=mode=='fixbad'?!val[i]:!vok[i];
+  if(bad)u=gen(tri);else if(mode=='shift')u=u.map(x=>[x[0]+su,x[1]+sv]);
+  else if(mode=='wrap'){const fu=Math.floor((u[0][0]+u[1][0]+u[2][0])/3),fv=Math.floor((u[0][1]+u[1][1]+u[2][1])/3);u=u.map(x=>[x[0]-fu,x[1]-fv])}
+  else if(mode=='fu')u=u.map(x=>[1-x[0],x[1]]);else if(mode=='fv')u=u.map(x=>[x[0],1-x[1]]);
+  u.forEach((x,k)=>{R[i*6+k*2]=x[0];R[i*6+k*2+1]=x[1]})});return R}
+// ---- YTD (GTA V) -> tekstur untuk TXD SA ----
+const sizeFlags=f=>(((f>>>27&1)<<0)+((f>>>26&1)<<1)+((f>>>25&1)<<2)+((f>>>24&1)<<3)+((f>>>17&127)<<4)+((f>>>11&63)<<5)+((f>>>7&15)<<6)+((f>>>5&3)<<7)+((f>>>4&1)<<8))*(0x200*2**(f&15));
+// inflate (deflate mentah) murni JS: tidak bergantung pada fitur browser/WebView
+function inflateJS(src,want){let out=new Uint8Array(want||Math.max(1024,src.length*4)),op=0,ip=0,bb=0,bc=0;
+ const gb=()=>{if(!bc){if(ip>=src.length+8)throw new Error('data deflate terpotong');bb=src[ip++]|0;bc=8}const b=bb&1;bb>>>=1;bc--;return b};
+ const gbs=(n,base)=>{let v=0;for(let i=0;i<n;i++)v|=gb()<<i;return v+base};
+ const tree=(L,off,n)=>{const c=new Uint16Array(16),o=new Uint16Array(16),s=new Uint16Array(n);for(let i=0;i<n;i++)c[L[off+i]]++;c[0]=0;let sum=0;for(let i=0;i<16;i++){o[i]=sum;sum+=c[i]}for(let i=0;i<n;i++)if(L[off+i])s[o[L[off+i]]++]=i;return{c,s}};
+ const dec=t=>{let sum=0,cur=0,len=0;do{cur=2*cur+gb();len++;if(len>15)throw new Error('kode Huffman salah');sum+=t.c[len];cur-=t.c[len]}while(cur>=0);return t.s[sum+cur]};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+  DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ const fl=new Uint8Array(288),fd=new Uint8Array(30).fill(5);for(let i=0;i<288;i++)fl[i]=i<144?8:i<256?9:i<280?7:8;
+ let last;do{last=gb();const ty=gbs(2,0);
+  if(ty===0){bc=0;const l=src[ip]|src[ip+1]<<8,nl=src[ip+2]|src[ip+3]<<8;if((l^nl)!==0xFFFF)throw new Error('blok deflate tidak valid');ip+=4;
+   if(op+l>out.length){const n=new Uint8Array(Math.max(out.length*2,op+l));n.set(out);out=n}out.set(src.subarray(ip,ip+l),op);op+=l;ip+=l}
+  else if(ty===3)throw new Error('blok deflate tidak valid');
+  else{let lt,dt;if(ty===1){lt=tree(fl,0,288);dt=tree(fd,0,30)}else{const hl=gbs(5,257),hd=gbs(5,1),hc=gbs(4,4),ls=new Uint8Array(320),OR=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+    for(let i=0;i<hc;i++)ls[OR[i]]=gbs(3,0);const ct=tree(ls,0,19),L=new Uint8Array(320);let n=0;
+    while(n<hl+hd){const s=dec(ct);if(s<16)L[n++]=s;else{let v=0,r;if(s===16){if(!n)throw new Error('deflate salah');v=L[n-1];r=gbs(2,3)}else if(s===17)r=gbs(3,3);else r=gbs(7,11);if(n+r>hl+hd)throw new Error('deflate salah');while(r--)L[n++]=v}}
+    lt=tree(L,0,hl);dt=tree(L,hl,hd)}
+   for(;;){const s=dec(lt);if(s===256)break;if(s<256){if(op>=out.length){const n=new Uint8Array(out.length*2);n.set(out);out=n}out[op++]=s}
+    else{const q=s-257;if(q>28)throw new Error('deflate salah');const len=gbs(LE[q],LB[q]),ds=dec(dt);if(ds>29)throw new Error('deflate salah');const off=gbs(DE[ds],DB[ds]);if(off>op)throw new Error('jarak deflate salah');
+     if(op+len>out.length){const n=new Uint8Array(Math.max(out.length*2,op+len));n.set(out);out=n}for(let i=0;i<len;i++){out[op]=out[op-off];op++}}}}
+ }while(!last);return out.length===op?out:out.subarray(0,op)}
+async function inflateTol(d,want){return inflateJS(d,want)}
+async function inflateTolOld(d,want){if(typeof require!=='undefined'){const z=require('zlib');try{return new Uint8Array(z.inflateRawSync(d))}catch(e){return new Uint8Array(z.inflateRawSync(d,{finishFlush:z.constants.Z_SYNC_FLUSH}))}}
+ const rd=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),ch=[];let n=0;
+ try{for(;;){const r=await rd.read();if(r.done)break;ch.push(r.value);n+=r.value.length}}catch(e){if(n<want)throw e}
+ if(n<want)throw new Error('data tidak lengkap');const o=new Uint8Array(n);let p=0;ch.forEach(c=>{o.set(c,p);p+=c.length});return o}
+const YF={0x31545844:['DXT1',8],0x33545844:['DXT3',16],0x35545844:['DXT5',16],21:['RGBA',4]};
+async function ytdToTextures(u8,o={}){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+ if(u8.length<32||dv.getUint32(0,true)!==0x37435352)throw new Error('Bukan YTD (header RSC7 tidak ada)');
+ const ss=sizeFlags(dv.getUint32(8,true)),want=ss+sizeFlags(dv.getUint32(12,true));let data=null;
+ let err=null;for(const off of[16,32]){try{const r=await inflateTol(u8.subarray(off),want);if(r.length>=want){data=r;break}}catch(e){err=e}}
+ if(!data)throw new Error('YTD tidak bisa didekompresi ('+(err?err.message:'data tidak lengkap')+'). Mungkin terenkripsi atau rusak.');
+ const S=data.subarray(0,ss),G=data.subarray(ss),sv=new DataView(S.buffer,S.byteOffset,S.byteLength);
+ const p=q=>{if(sv.getUint32(q+4,true))throw new Error('Struktur YTD tidak dikenal');return sv.getUint32(q,true)};
+ const tp=p(0x30)-0x50000000,cnt=sv.getUint16(0x38,true);
+ if(tp<0||!cnt||cnt>4096||tp+cnt*8>ss)throw new Error('Struktur YTD tidak dikenal (bukan YTD GTA V standar)');
+ const mx=o.max||1e9,texs=[],skipped=[],seen=new Set();let big=0;
+ for(let i=0;i<cnt;i++){const t=p(tp+i*8)-0x50000000;if(t<0||t+0x90>ss)continue;
+  const np=p(t+0x28)-0x50000000;let name='';for(let e=np;e>=0&&e<ss&&S[e];e++)name+=String.fromCharCode(S[e]);
+  const w=sv.getUint16(t+0x50,true),h=sv.getUint16(t+0x52,true),fmt=sv.getUint32(t+0x58,true),lv=S[t+0x5D],dp=p(t+0x70)-0x60000000,f=YF[fmt];
+  if(!f){skipped.push(name+' (format '+fmt.toString(16)+')');continue}
+  if(o.skip&&/(_nrm|_nrml|_normal|_nm|_spec|_s)$/i.test(name)){skipped.push(name);continue}
+  const nm=name.toLowerCase().slice(0,31);if(seen.has(nm)){skipped.push(name+' (nama ganda)');continue}
+  const L=[];let lw=w,lh=h,pos=dp;
+  for(let k=0;k<Math.max(1,lv);k++){const n=fmt==21?lw*lh*4:Math.max(1,(lw+3)>>2)*Math.max(1,(lh+3)>>2)*f[1];if(pos<0||pos+n>G.length)break;L.push(G.subarray(pos,pos+n));pos+=n;lw=Math.max(1,lw>>1);lh=Math.max(1,lh>>1)}
+  if(!L.length){skipped.push(name+' (data rusak)');continue}
+  let cw=w,chh=h;while((cw>mx||chh>mx)&&L.length>1){L.shift();cw=Math.max(1,cw>>1);chh=Math.max(1,chh>>1)}
+  if(cw>mx||chh>mx)big++;
+  let al=true;const d=L[0];
+  if(f[0]=='DXT1'){al=false;for(let a=0;a+8<=d.length&&!al;a+=8){if((d[a]|d[a+1]<<8)<=(d[a+2]|d[a+3]<<8)){for(let k=4;k<8;k++){const b=d[a+k];if((b&3)==3||(b>>2&3)==3||(b>>4&3)==3||(b>>6&3)==3){al=true;break}}}}}
+  else if(f[0]=='RGBA'){al=false;for(let a=3;a<d.length;a+=4)if(d[a]<255){al=true;break}}
+  seen.add(nm);texs.push({name:nm,w:cw,h:chh,kind:f[0],alpha:al,levels:L})}
+ if(!texs.length)throw new Error('Tidak ada tekstur yang bisa diubah (format tidak didukung)');
+ const notes=[];if(skipped.length)notes.push(skipped.length+' dilewati ('+skipped.slice(0,3).join(', ')+(skipped.length>3?', …':'')+')');
+ if(big)notes.push(big+' tekstur masih besar (tanpa mipmap, tidak bisa diperkecil)');
+ return{texs,note:notes.join('; ')}}
+function nativeFromLevels(t){const k=t.kind,al=t.alpha,s=new B();s.u32(9);[6,0x11,0,0].forEach(v=>s.u8(v));const nb=new Uint8Array(64);nb.set(ascii(t.name).slice(0,31));s.raw(nb);
+ let d3d,rf,dep,fl;
+ if(k.startsWith('DXT')){d3d=(k.charCodeAt(0)|k.charCodeAt(1)<<8|k.charCodeAt(2)<<16|k.charCodeAt(3)<<24)>>>0;rf=k=='DXT1'?(al?0x0100:0x0200):k=='DXT3'?0x0300:0x0500;dep=k=='DXT1'?16:32;fl=(al?1:0)|8}
+ else{d3d=al?21:22;rf=al?0x0500:0x0600;dep=32;fl=al?1:0}
+ if(t.levels.length>1)rf|=0x8000;
+ s.u32(rf);s.u32(d3d);s.u16(t.w);s.u16(t.h);s.u8(dep);s.u8(t.levels.length);s.u8(4);s.u8(fl);t.levels.forEach(l=>{s.u32(l.length);s.raw(l)});
+ return chunk(0x15,cat(chunk(1,s.get()),ext()))}
+const memR=u=>({len:u.length,slice:async(a,b)=>u.slice(a,b)});
+async function rpfEntries(R){const h=R.len<16?new Uint8Array(0):await R.slice(0,16);
+ if(h.length<16||new DataView(h.buffer,h.byteOffset).getUint32(0,true)!==0x52504637)throw new Error('Bukan file RPF7 (GTA V)');
+ const hv=new DataView(h.buffer,h.byteOffset),n=hv.getUint32(4,true),nl=hv.getUint32(8,true),enc=hv.getUint32(12,true);
+ if(enc!==0x4E45504F&&enc!==0)throw new Error('RPF ini terenkripsi (AES/NG) dan butuh kunci dari gta5.exe. Aplikasi ini hanya bisa membuka RPF yang tidak terenkripsi (OPEN).');
+ if(16+n*16+nl>R.len)throw new Error('Header RPF rusak');const u8=await R.slice(0,16+n*16+nl),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
+ const nb=16+n*16,nm=o=>{let e=nb+o,s='';while(e<nb+nl&&u8[e])s+=String.fromCharCode(u8[e++]);return s};
+ const E=[];for(let i=0;i<n;i++){const p=16+i*16;
+  if(dv.getUint32(p+4,true)===0x7FFFFF00)E.push({dir:true,name:nm(dv.getUint32(p,true)),idx:dv.getUint32(p+8,true),cnt:dv.getUint32(p+12,true)});
+  else{const sz=u8[p+2]|u8[p+3]<<8|u8[p+4]<<16,fo=u8[p+5]|u8[p+6]<<8|u8[p+7]<<16,res=!!(fo&0x800000),e={dir:false,name:nm(dv.getUint16(p,true)),size:sz,off:(fo&0x7FFFFF)*512,res};
+   if(res){e.sys=dv.getUint32(p+8,true);e.gfx=dv.getUint32(p+12,true)}else{e.usz=dv.getUint32(p+8,true);e.enc=dv.getUint32(p+12,true)}E.push(e)}}
+ const out=[],walk=(i,path,dp)=>{if(dp>16)return;const d=E[i];for(let k=d.idx;k<d.idx+d.cnt&&k<E.length;k++){const e=E[k];if(e.dir)walk(k,path+e.name+'/',dp+1);else out.push({...e,path:path+e.name})}};
+ if(E.length&&E[0].dir)walk(0,'',0);
+ const offs=out.map(e=>e.off).sort((a,b)=>a-b);out.forEach(e=>{if(e.size===0xFFFFFF){e.size=(offs.find(o=>o>e.off)??R.len)-e.off;e.big=true}});return out}
+async function rpfRead(R,e){if(e.off+(e.size||e.usz||0)>R.len)throw new Error('data di luar file (RPF terpotong?)');
+ if(e.res){let a=e.off,b=e.off+e.size;if(e.big){const h=await R.slice(a,a+16),z=(h[7]|h[14]<<8|h[5]<<16|h[2]<<24)>>>0;a+=16;if(z>16&&e.off+z<=R.len)b=e.off+z}const d=await R.slice(a,b);if(d[0]===0x52&&d[1]===0x53&&d[2]===0x43&&d[3]===0x37)return d;
+  const h=new B();h.u32(0x37435352);h.u32((e.sys>>>28&15)|((e.gfx>>>28&15)<<4));h.u32(e.sys);h.u32(e.gfx);h.raw(d);return h.get()}
+ if(e.enc)throw new Error('file terenkripsi');
+ if(e.size===0)return R.slice(e.off,e.off+e.usz);return inflateRaw(await R.slice(e.off,e.off+e.size))}
+async function rpfList(R,prefix='',depth=0){if(R instanceof Uint8Array)R=memR(R);const out=[];for(const e of await rpfEntries(R)){
+ if(e.name.toLowerCase().endsWith('.rpf')&&!e.res&&depth<3){try{out.push(...await rpfList(memR(await rpfRead(R,e)),prefix+e.path+'/',depth+1))}catch(er){out.push({path:prefix+e.path,name:e.name,skip:er.message})}continue}
+ out.push({path:prefix+e.path,name:e.name,read:()=>rpfRead(R,e)})}return out}
+function zipBlob(files){const parts=[],cd=new B();let off=0;files.forEach(f=>{const nm=ascii(f.name),c=crc32(f.data),n=f.data.length,h=new B();
+ h.u32(0x04034b50);h.u16(20);h.u16(0);h.u16(0);h.u16(0);h.u16(0x21);h.u32(c);h.u32(n);h.u32(n);h.u16(nm.length);h.u16(0);h.raw(nm);const hb=h.get();parts.push(hb,f.data);
+ cd.u32(0x02014b50);cd.u16(20);cd.u16(20);cd.u16(0);cd.u16(0);cd.u16(0);cd.u16(0x21);cd.u32(c);cd.u32(n);cd.u32(n);cd.u16(nm.length);cd.u16(0);cd.u16(0);cd.u16(0);cd.u16(0);cd.u32(0);cd.u32(off);cd.raw(nm);off+=hb.length+n});
+ const cb=cd.get(),e=new B();e.u32(0x06054b50);e.u16(0);e.u16(0);e.u16(files.length);e.u16(files.length);e.u32(cb.length);e.u32(off);e.u16(0);parts.push(cb,e.get());return new Blob(parts)}
+if(typeof module!=='undefined')module.exports={dffPanel,dffLambo,parseOBJ,parseMTL,buildDFF,buildTXD,clean,zip,zipBlob,rpfList,ytdToTextures,inflateJS,uvDiag,uvPlan,uvCompute,smartUV,dffParse,dffWrite,tplPrep,tplApply,tplView,tplClassify,TPL_RE};
+// ===================== ANTARMUKA + PRATINJAU WEBGL =====================
+if(typeof document!=='undefined'){(()=>{
+const $=id=>document.getElementById(id);let model=null,groups=[],imgs={},mtlInfo={},gl,prog,bufs=[],cam={y:-0.8,p:0.5,d:5,t:[0,0,0]},texCache={};
+const log=s=>$('log').textContent=s;let dffSrc=null,vnC=null;
+const opts=()=>({scale:+$('sc').value||1,swapYZ:$('yz').checked,rz:st.rz,flipV:$('fv').checked,frame:$('fn').value.replace(/[^\w]/g,'')||'model'});
+const st={rz:0};
+$('bOpen').onclick=()=>$('fIn').click();
+$('fIn').onchange=async e=>{try{let objT=null,objN='',dffB=null,dffN='';imgs={};mtlInfo={};texCache={};
+ for(const f of e.target.files){const n=f.name.toLowerCase();
+  if(n.endsWith('.obj')){objT=await f.text();objN=f.name}else if(n.endsWith('.mtl'))parseMTL(await f.text(),mtlInfo);else if(n.endsWith('.dff')){dffB=new Uint8Array(await f.arrayBuffer());dffN=f.name}
+  else if(f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|gif)$/.test(n)){const im=new Image();im.src=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(f)});await im.decode();imgs[clean(f.name)]=im}}
+ if(dffB){loadDff(dffB,dffN);return}if(!objT)throw new Error('Pilih file .obj atau .dff');dffSrc=null;
+ model=parseOBJ(objT);groups=[...model.groups.keys()].map(name=>{const m=mtlInfo[name]||{kd:[1,1,1],tex:null,d:1},tn=m.tex?clean(m.tex):'';
+  return{name,on:true,color:m.kd,alpha:m.d,tex:imgs[tn]?tn:'',texname:m.tex||''}});
+ $('fn').value=clean(objN,20);st.rz=0;rebuild();fit();
+ log(`${objN}: ${model.V.length} vertex, ${[...model.groups.values()].reduce((a,g)=>a+g.length,0)} segitiga, ${groups.length} material, ${Object.keys(imgs).length} gambar`);
+ }catch(er){log('GAGAL: '+er.message)}};
+function renderMats(){$('mats').innerHTML=groups.map((g,i)=>`<div class="mat"><label><input type="checkbox" data-i="${i}" data-k="on" ${g.on?'checked':''}> <b>${g.name}</b></label>
+ <div class="r"><select data-i="${i}" data-k="tex"><option value="">(tanpa tekstur)</option>${Object.keys(imgs).map(k=>`<option ${k==g.tex?'selected':''}>${k}</option>`).join('')}</select><select data-i="${i}" data-k="uvm">${[['','UV asli'],['fixbad','Perbaiki UV rusak'],['gen','Buat ulang UV'],['shift','Geser ke 0–1'],['wrap','Ulang ke 0–1'],['fu','Balik U'],['fv','Balik V']].map(o=>`<option value="${o[0]}" ${o[0]==g.uvm?'selected':''}>${o[1]}</option>`).join('')}</select></div></div>`).join('');
+ $('mats').querySelectorAll('[data-i]').forEach(el=>el.onchange=()=>{const g=groups[+el.dataset.i];g[el.dataset.k]=el.dataset.k=='on'?el.checked:el.value;if(el.dataset.k=='uvm')applyUV(g);rebuild()})}
+function ensureGL(){if(gl)return;gl=$('cv').getContext('webgl')||$('cv').getContext('experimental-webgl');if(!gl){log('WebGL tidak tersedia di perangkat ini');return}
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};prog=gl.createProgram();
+ gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p,n;attribute vec2 t;uniform mat4 VP,V;varying vec3 vn;varying vec2 vt;void main(){vn=mat3(V)*n;vt=t;gl_Position=VP*vec4(p,1.);}'));
+ gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vn;varying vec2 vt;uniform vec3 c;uniform float ut;uniform sampler2D s;void main(){float l=.35+.65*abs(dot(normalize(vn),normalize(vec3(.3,.5,.8))));vec4 k=ut>.5?texture2D(s,vt):vec4(1.);gl_FragColor=vec4(c*k.rgb*l,1.);}'));
+ gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)}
+function tex(name){if(texCache[name])return texCache[name];const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,imgs[name]);[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT]].forEach(a=>gl.texParameteri(gl.TEXTURE_2D,a[0],a[1]));
+ // REPEAT exige potência de 2 no WebGL1: gambar non-pangkat-dua memakai CLAMP
+ const w=imgs[name].width,h=imgs[name].height;if((w&(w-1))||(h&(h-1))){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+ return texCache[name]=t}
+let bb=[[0,0,0],[1,1,1]];
+function rebuild(){renderMats();fillUvSel();if(!model)return;ensureGL();if(!gl){drawUV();return}const T=xf(opts()),o=opts();bufs=[];const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+ for(const g of groups){if(!g.on)continue;const P=[],N=[],U=[],dr=g.door&&doorAng>0?doorRot(g.door):null;
+  let ti=-1;for(const tri of model.groups.get(g.name)){ti++;const p=tri.map(t=>T(dr?dr(model.V[t[0]]):model.V[t[0]]));const a=p[0],b=p[1],c=p[2],u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],x=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...x)||1;
+   tri.forEach((t,k)=>{P.push(...p[k]);for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[k][i]);mx[i]=Math.max(mx[i],p[k][i])}
+    N.push(x[0]/l,x[1]/l,x[2]/l);const uv=g.uvT?[g.uvT[ti*6+k*2],g.uvT[ti*6+k*2+1]]:(t[1]>=0&&t[1]<model.VT.length?model.VT[t[1]]:[0,0]);U.push(uv[0],o.flipV&&!dffSrc?1-uv[1]:uv[1])})}
+  const mk=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b};
+  bufs.push({p:mk(P),n:mk(N),t:mk(U),cnt:P.length/3,g})}
+ bb=[mn,mx];draw();drawUV()}
+function fit(){const[mn,mx]=bb;cam.t=mn.map((m,i)=>(m+mx[i])/2);cam.d=Math.max(.001,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]))*1.1;draw()}
+const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
+function draw(){if(!gl)return;const cv=$('cv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth*dpr|0,H=cv.clientHeight*dpr|0;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+ gl.viewport(0,0,W,H);gl.clearColor(.05,.06,.07,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const e=[cam.t[0]+cam.d*Math.cos(cam.p)*Math.cos(cam.y),cam.t[1]+cam.d*Math.cos(cam.p)*Math.sin(cam.y),cam.t[2]+cam.d*Math.sin(cam.p)],t=cam.t;
+ let f=[t[0]-e[0],t[1]-e[1],t[2]-e[2]];let l=Math.hypot(...f);f=f.map(v=>v/l);let s=[f[1]*1-f[2]*0,f[2]*0-f[0]*1,0];l=Math.hypot(...s)||1;s=s.map(v=>v/l);
+ const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]],d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const V=new Float32Array([s[0],u[0],-f[0],0,s[1],u[1],-f[1],0,s[2],u[2],-f[2],0,-d(s,e),-d(u,e),d(f,e),1]);
+ const n=cam.d*.01,fa=cam.d*50,q=1/Math.tan(.4),a=W/H,P=new Float32Array([q/a,0,0,0,0,q,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]);
+ gl.uniformMatrix4fv(gl.getUniformLocation(prog,'VP'),false,mul(P,V));gl.uniformMatrix4fv(gl.getUniformLocation(prog,'V'),false,V);
+ for(const b of bufs){const at=(nm,buf,sz)=>{const i=gl.getAttribLocation(prog,nm);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,sz,gl.FLOAT,false,0,0)};
+  at('p',b.p,3);at('n',b.n,3);at('t',b.t,2);const hasT=b.g.tex&&imgs[b.g.tex];
+  gl.uniform3fv(gl.getUniformLocation(prog,'c'),hasT?[1,1,1]:b.g.color);gl.uniform1f(gl.getUniformLocation(prog,'ut'),hasT?1:0);if(hasT)gl.bindTexture(gl.TEXTURE_2D,tex(b.g.tex));gl.drawArrays(gl.TRIANGLES,0,b.cnt)}}
+const cv=$('cv'),ptr=new Map();let pd=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=0};
+cv.onpointerup=cv.onpointercancel=e=>ptr.delete(e.pointerId);
+cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
+ if(ptr.size==1){cam.y-=(e.clientX-o[0])*.01;cam.p=Math.max(-1.5,Math.min(1.5,cam.p+(e.clientY-o[1])*.01))}
+ else{const other=[...ptr.entries()].find(k=>k[0]!=e.pointerId)[1],nd=Math.hypot(e.clientX-other[0],e.clientY-other[1]);if(pd)cam.d*=pd/nd;pd=nd}
+ ptr.set(e.pointerId,[e.clientX,e.clientY]);draw()};
+cv.onwheel=e=>{e.preventDefault();cam.d*=e.deltaY>0?1.1:.9;draw()};
+['sc','yz','fv'].forEach(id=>$(id).onchange=()=>{rebuild();});$('rz').onclick=()=>{st.rz=(st.rz+1)%4;rebuild()};$('fit').onclick=fit;window.onresize=draw;
+function toRGBA(im,max){const p2=n=>{let p=1;while(p*2<=Math.min(n,max))p*=2;return p},w=p2(im.width),h=p2(im.height),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);return{w,h,rgba:new Uint8Array(x.getImageData(0,0,w,h).data.buffer)}}
+async function saveFiles(files,zn0){
+ if(window.claude){const dl=await window.claude.use('downloads');if(!dl)throw new Error('Penyimpanan tidak tersedia di tampilan ini. Buka link di Chrome.');
+  const z=zipBlob(files);try{await dl.save({filename:zn0?zn0+'.zip':(files.length>1?files[0].name.replace(/\.[^.]+$/,''):files[0].name.replace(/\.[^.]+$/,''))+'.zip',data:z})}
+  catch(e){throw new Error(e.code=='host_unavailable'?'App ini tidak bisa menyimpan file. Buka link di Chrome.':e.code=='declined'?'Penyimpanan dibatalkan':(e.message||e.code))}return true}
+ if(files.length>1)files=[{name:(zn0||'rpf')+'.zip',data:zipBlob(files)}];for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data]));a.download=f.name;document.body.appendChild(a);a.click();a.remove()}return false}
+function expD(){if(dffSrc)return expDff();const o=opts(),r=buildDFF(model,groups.map(g=>({...g,tex:g.tex?clean(g.tex):''})),o);return[r,o.frame+'.dff']}
+function expT(){const names=[...new Set(groups.filter(g=>g.on&&g.tex&&imgs[g.tex]).map(g=>g.tex))];if(!names.length)throw new Error('Tidak ada tekstur yang dipakai');
+ return[buildTXD(names.map(n=>({name:n,...toRGBA(imgs[n],+$('mx').value)}))),opts().frame+'.txd']}
+const run=fn=>async()=>{try{if(!model)throw new Error('Impor OBJ dulu');await fn()}catch(e){log('GAGAL: '+e.message)}};
+const zn=()=>window.claude?' (dalam ZIP: ekstrak dulu, lalu ganti isi ke GTA SA)':'';
+$('eD').onclick=run(async()=>{const[r,n]=expD();await saveFiles([{name:n,data:r.bytes}]);log(`DFF disimpan: ${r.verts} vertex, ${r.tris} segitiga`+zn()+(r.note||'')+(r.tris>30000&&!dffSrc?'\nPERINGATAN: sangat berat untuk GTA SA':''))});
+$('eT').onclick=run(async()=>{const[bt,n]=expT();await saveFiles([{name:n,data:bt}]);log('TXD disimpan: '+n+zn())});
+$('eB').onclick=run(async()=>{const[r,n]=expD(),f=[{name:n,data:r.bytes}];let note='';try{const[bt,m]=expT();f.push({name:m,data:bt})}catch(e){note='\nTXD dilewati: '+e.message}await saveFiles(f);log('Disimpan: '+f.map(x=>x.name).join(', ')+zn()+note)});
+const rl=[];let rname='rpf';const ytOpts=()=>({max:+$('ym').value,skip:$('yx').checked});
+$('bRpf').onclick=()=>$('rpfIn').click();
+function rrender(){const box=$('rlist');box.textContent='';rl.forEach(x=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=x.on;c.onchange=()=>{x.on=c.checked};l.append(c,' '+x.path);l.style.display='block';l.style.wordBreak='break-all';box.append(l)})}
+$('rpfIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const L=s=>$('rlog').textContent=s;
+ try{L('Membaca '+f.name+'…');rname=clean(f.name,40);const all=await rpfList({len:f.size,slice:async(a,b)=>new Uint8Array(await f.slice(a,b).arrayBuffer())});rl.length=0;
+  all.filter(x=>!x.skip&&/\.(yft|ytd)$/i.test(x.name)).forEach(x=>rl.push({...x,on:true}));const sk=all.filter(x=>x.skip);
+  L(`${all.length} file di dalam RPF, ${rl.length} YFT/YTD ditemukan.`+(sk.length?`\n${sk.length} RPF di dalam dilewati: ${sk[0].skip}`:''));rrender()}
+ catch(er){rl.length=0;rrender();L('GAGAL: '+er.message)}};
+$('rAll').onclick=()=>{const v=!rl.every(x=>x.on);rl.forEach(x=>x.on=v);rrender()};
+$('rGo').onclick=async()=>{const L=s=>$('rlog').textContent=s;try{const sel=rl.filter(x=>x.on);if(!sel.length)throw new Error('Tidak ada file dipilih');const files=[],bad=[];
+  for(const x of sel){try{const d=await x.read();
+   if($('rConv').checked&&/\.ytd$/i.test(x.name)){try{const r=await ytdToTextures(d,ytOpts());files.push({name:x.path.replace(/\.ytd$/i,'.txd'),data:buildTXD(r.texs)});if(r.note)bad.push(x.path+': '+r.note)}catch(er){files.push({name:x.path,data:d});bad.push(x.path+' (tetap YTD): '+er.message)}}
+   else files.push({name:x.path,data:d})}catch(er){bad.push(x.path+': '+er.message)}}
+  if(!files.length)throw new Error('Semua file gagal diekstrak\n'+bad.slice(0,3).join('\n'));
+  await saveFiles(files,rname);L(`${files.length} file disimpan`+(window.claude?' (ZIP, ekstrak dulu)':'')+(bad.length?`\n${bad.length} gagal:\n`+bad.slice(0,3).join('\n'):''))}
+ catch(er){L('GAGAL: '+er.message)}};
+$('bYtd').onclick=()=>$('ytdIn').click();
+$('ytdIn').onchange=async e=>{const L=s=>$('ylog').textContent=s;try{const fs=[...e.target.files];if(!fs.length)return;const out=[],notes=[];
+  for(const f of fs){L('Mengubah '+f.name+'…');const r=await ytdToTextures(new Uint8Array(await f.arrayBuffer()),ytOpts());out.push({name:clean(f.name,60)+'.txd',data:buildTXD(r.texs)});notes.push(`${f.name}: ${r.texs.length} tekstur`+(r.note?' — '+r.note:''))}
+  await saveFiles(out,out.length>1?'txd':null);L(notes.join('\n')+(window.claude?'\n(Disimpan dalam ZIP, ekstrak dulu)':''))}catch(er){L('GAGAL: '+er.message)}};
+// ---- mode DFF ----
+const esc=s=>String(s).replace(/[^\w .()#\[\]-]/g,'_');
+function loadDff(b,nm){const D=dffParse(b);if(!D.geos.length)throw new Error('DFF tidak berisi geometri');
+ const V=[],VT=[],gm=new Map(),bases=[],skip=[];groups=[];
+ D.geos.forEach((G,gi)=>{bases[gi]=V.length;if(G.bad||!G.uv||!G.pos){skip.push(gi);return}
+  const fr=D.frames[G.frame],label=esc((fr&&fr.name)||'geo');G.pos.forEach(p=>V.push(D.world(p,G.frame)));G.uv.forEach(u=>VT.push(u));
+  const nmat=Math.max(G.mats.length,...G.tris.map(t=>t.m+1));
+  for(let m=0;m<nmat;m++){const idx=[];G.tris.forEach((t,i)=>{if(t.m==m)idx.push(i)});if(!idx.length)continue;
+   const tr=idx.map(i=>G.tris[i].v.map(v=>[bases[gi]+v,bases[gi]+v,-1])),tex=esc((G.mats[m]&&G.mats[m].tex)||''),name=`${label}[${gi}]#${m}`+(tex?` (${tex})`:'');gm.set(name,tr);
+   groups.push({name,on:true,color:[1,1,1],alpha:1,tex:imgs[clean(tex)]?clean(tex):'',texname:(G.mats[m]&&G.mats[m].tex)||'',uvm:'',gi,m,tidx:idx})}});
+ if(!groups.length)throw new Error('Tidak ada geometri ber-UV di DFF ini');
+ dffSrc={b,D,bases,name:nm};model={V,VT,VN:[],groups:gm,mtl:[],flip_v:false};
+ $('fn').value=clean(nm,20);$('yz').checked=false;$('sc').value=1;st.rz=0;lbRefresh();rebuild();fit();
+ log(`${nm}: ${D.geos.length} geometri, ${groups.length} material, ${V.length} vertex`+(skip.length?`\n${skip.length} geometri tanpa UV dilewati`:'')+'\nMode DFF aktif. Ketuk "Perbaiki UV otomatis" di bawah, lalu Simpan DFF.'+lbSummary())}
+const applyUV=g=>{if(g.uvm==='tpl')return;g.uvT=g.uvm?uvCompute(model,g.name,g.uvm,!!dffSrc):null};
+function expDff0(){const edits=new Map();
+ groups.forEach(g=>{if(!g.uvT)return;const G=dffSrc.D.geos[g.gi];let C=edits.get(g.gi);if(!C){C=G.tris.map(t=>t.v.map(i=>[G.uv[i][0],G.uv[i][1]]));edits.set(g.gi,C)}
+  g.tidx.forEach((ti,k)=>{for(let q=0;q<3;q++)C[ti][q]=[g.uvT[k*6+q*2],g.uvT[k*6+q*2+1]]})});
+ const r=dffWrite(dffSrc.b,dffSrc.D,edits);
+ return[{bytes:r.bytes,verts:model.V.length,tris:[...model.groups.values()].reduce((a,t)=>a+t.length,0),
+  note:edits.size?`\nGeometri diubah: ${r.patched} hanya UV, ${r.rebuilt} disusun ulang (titik dipecah per pulau UV)`+(r.split.length?`\n${r.split.length} geometri terlalu besar sehingga dipisah jadi 2 bagian pada frame yang sama; ${r.ren} entri material yang tidak dipakai di salinan diganti namanya (akhiran _cN) agar tidak kembar; salinan geometri memakai frame baru bernama unik: ${r.fnames.join(', ')}`:'')+(r.warn.length?'\nCatatan: '+r.warn.join('; '):''):'\nTidak ada perubahan UV (file sama seperti asli)'},clean(dffSrc.name,40)+'_uvfix.dff']}
+function fillUvSel(){const s=$('uvsel'),cur=s.value;s.innerHTML=groups.map((g,i)=>`<option value="${i}">${esc(g.name)}</option>`).join('')+'<option value="tpl">★ Template gabungan</option>';if(cur==='tpl'||(cur!==''&&+cur<groups.length))s.value=cur}
+function drawUV(){const c=$('uvc');if(!c||!model||!groups.length)return;if($('uvsel').value==='tpl'){drawTpl(c,c.width,false);return}const g=groups[+$('uvsel').value||0];if(!g||!model.groups.has(g.name))return;
+ const x=c.getContext('2d'),S=c.width,k=S/1.5,o=.25;x.fillStyle='#000';x.fillRect(0,0,S,S);x.strokeStyle='#4aa3ff';x.lineWidth=2;x.strokeRect(o*k,o*k,k,k);
+ const T=model.groups.get(g.name),nw=$('uvw').value=='new'&&g.uvT,step=Math.max(1,Math.floor(T.length/40000)),ok=[],bad=[];
+ const pt=(i,q)=>{if(nw)return[g.uvT[i*6+q*2],g.uvT[i*6+q*2+1]];const t=T[i][q],w=t[1]>=0&&t[1]<model.VT.length?model.VT[t[1]]:null;return w||[NaN,NaN]};
+ x.lineWidth=1;for(let i=0;i<T.length;i+=step){const p=[0,1,2].map(q=>pt(i,q));if(p.some(a=>!isFinite(a[0])||!isFinite(a[1])))continue;
+  const out=p.some(a=>a[0]<-.001||a[0]>1.001||a[1]<-.001||a[1]>1.001);(out?bad:ok).push(p)}
+ const dr=(L,col)=>{x.strokeStyle=col;x.beginPath();L.forEach(p=>{p.forEach((a,q)=>{const X=(a[0]+o)*k,Y=((dffSrc?a[1]:1-a[1])+o)*k;q?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath()});x.stroke()};
+ dr(ok,'rgba(255,255,255,.75)');dr(bad,'rgba(255,150,40,.9)')}
+$('uvsel').onchange=$('uvw').onchange=drawUV;
+// ---- template mobil ----
+const isTpl=g=>TPL_RE.test((g.texname||'').trim())||TPL_RE.test((g.name||'').trim());
+function tplPos(){if(dffSrc)return p=>p;const T=xf(opts());let a=model.V.map(v=>T(v)),mn=[1e9,1e9],mx=[-1e9,-1e9];a.forEach(p=>{for(let i=0;i<2;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i])}});
+ const rot=(mx[0]-mn[0])>(mx[1]-mn[1]),fl=$('tplFlip').checked;return v=>{let p=T(v);if(rot)p=[-p[1],p[0],p[2]];if(fl)p=[-p[0],-p[1],p[2]];return p}}
+function tplWeld(L,Pl,Rs,dx){const G=1024,RM=60,ER=2,vp=(R,i,k)=>dx?R[i*6+k*2+1]:1-R[i*6+k*2+1],sv=(R,i,k,v)=>{R[i*6+k*2+1]=dx?v:1-v},scr=new Uint8Array(G*G);
+ const raster=it=>{const R=Rs[it.li],list=[],add=(x,y)=>{if(x<0||y<0||x>=G||y>=G)return;const k=y*G+x;if(!scr[k]){scr[k]=1;list.push(k)}};
+  for(const i of it.tris){const X=[],Y=[];for(let k=0;k<3;k++){X.push(R[i*6+k*2]*G);Y.push(vp(R,i,k)*G)}
+   const x0=Math.max(0,Math.floor(Math.min(X[0],X[1],X[2]))),x1=Math.min(G-1,Math.floor(Math.max(X[0],X[1],X[2]))),y0=Math.max(0,Math.floor(Math.min(Y[0],Y[1],Y[2]))),y1=Math.min(G-1,Math.floor(Math.max(Y[0],Y[1],Y[2]))),den=(Y[1]-Y[2])*(X[0]-X[2])+(X[2]-X[1])*(Y[0]-Y[2]);
+   if(Math.abs(den)<1e-9||(x1-x0+1)*(y1-y0+1)>6000){for(let k=0;k<3;k++)add(Math.floor(X[k]),Math.floor(Y[k]));continue}
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const a=((Y[1]-Y[2])*(x+.5-X[2])+(X[2]-X[1])*(y+.5-Y[2]))/den,b=((Y[2]-Y[0])*(x+.5-X[2])+(X[0]-X[2])*(y+.5-Y[2]))/den;if(a>=-.05&&b>=-.05&&1-a-b>=-.05)add(x,y)}}
+  for(const k of list)scr[k]=0;return list};
+ const solid=(list,inB)=>{const o=[];for(const k of list){const x=k%G,y=(k-x)/G;if(x<ER||y<ER||x>=G-ER||y>=G-ER)continue;let ok=true;for(let yy=-ER;yy<=ER&&ok;yy++)for(let xx=-ER;xx<=ER;xx++)if(!inB[k+yy*G+xx]){ok=false;break}if(ok)o.push(k)}return o};
+ let moved=0;
+ for(const view of['sl','sr']){const isl=[];
+  Pl.forEach((P,li)=>{const idx=[];P.forEach((t,i)=>{if(!L.stray[li][i]&&L.cls[li][i]===view)idx.push(i)});if(!idx.length)return;
+   const par=new Map(idx.map(i=>[i,i])),f=x=>{while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x)}return x},mp=new Map();
+   idx.forEach(i=>{for(const p of P[i]){const k=Math.round(p[0]*1000)+','+Math.round(p[1]*1000)+','+Math.round(p[2]*1000),o=mp.get(k);if(o===undefined)mp.set(k,i);else par.set(f(i),f(o))}});
+   const cs=new Map();idx.forEach(i=>{const r=f(i);let a=cs.get(r);if(!a)cs.set(r,a=[]);a.push(i)});cs.forEach(a=>isl.push({li,tris:a}))});
+  if(isl.length<2)continue;isl.sort((a,b)=>b.tris.length-a.tris.length);
+  const F=new Uint8Array(G*G);{const l0=raster(isl[0]),b0=new Uint8Array(G*G);for(const k of l0)b0[k]=1;for(const k of solid(l0,b0))F[k]=1}
+  for(let n=1;n<isl.length;n++){const it=isl[n];if(it.tris.length<15)continue;const LB0=raster(it),inB=new Uint8Array(G*G);for(const k of LB0)inB[k]=1;const LB=solid(LB0,inB);if(!LB.length)continue;const inS=new Uint8Array(G*G);for(const k of LB)inS[k]=1;
+   let best=null,bd=1e9;
+   for(const k of LB){const x=k%G,y=(k-x)/G;if(x>0&&inS[k-1]&&x<G-1&&inS[k+1]&&y>0&&inS[k-G]&&y<G-1&&inS[k+G])continue;
+    for(let r=1;r<=RM&&r<bd;r++){let hit=-1;for(let yy=-r;yy<=r&&hit<0;yy++){const Y=y+yy;if(Y<0||Y>=G)continue;const step=Math.abs(yy)===r?1:2*r;for(let xx=-r;xx<=r;xx+=step){const X=x+xx;if(X<0||X>=G)continue;if(F[Y*G+X]){hit=Y*G+X;break}}}
+     if(hit>=0){if(r<bd){bd=r;best=[x,y,hit%G,(hit-hit%G)/G]}break}}}
+   if(best&&bd>1){let tx=best[2]-best[0],ty=best[3]-best[1];const ln=Math.hypot(tx,ty),fc=ln>3?(ln-3)/ln:0;tx=Math.round(tx*fc);ty=Math.round(ty*fc);let ov=0;for(const k of LB){const x=k%G+tx,y=(k-k%G)/G+ty;if(x>=0&&y>=0&&x<G&&y<G&&F[y*G+x])ov++}
+    if(ov<=0.25*LB.length){const R=Rs[it.li];for(const i of it.tris)for(let k=0;k<3;k++){R[i*6+k*2]+=tx/G;sv(R,i,k,vp(R,i,k)+ty/G)}moved++;for(const k of LB){const x=k%G+tx,y=(k-k%G)/G+ty;if(x>=0&&y>=0&&x<G&&y<G)F[y*G+x]=1}continue}}
+   for(const k of LB)F[k]=1}}
+ return moved}
+function buildTemplate(){if(!model)throw new Error('Impor OBJ atau DFF dulu');const tg=groups.filter(isTpl);
+ if(!tg.length)throw new Error('Tidak ada material berakhiran _remap, _winstick, _winds atau _windows.\nMaterial yang ada:\n'+groups.map(g=>'\u2022 '+g.name).join('\n'));
+ const pf=tplPos(),Pl=tg.map(g=>model.groups.get(g.name).map(tri=>tri.map(t=>pf(model.V[t[0]]))));TPL_CTR=$('tplCtr').checked;const outer=$('tplOuter').checked;let occ=null;if(outer){const oth=groups.filter(g=>!isTpl(g)),cnt=oth.reduce((a,g)=>a+model.groups.get(g.name).length,0);occ=new Float32Array(cnt*9);let o=0;for(const g of oth)for(const tri of model.groups.get(g.name))for(let k=0;k<3;k++){const p=pf(model.V[tri[k][0]]);occ[o++]=p[0];occ[o++]=p[1];occ[o++]=p[2]}}
+ const L=tplPrep(Pl,undefined,+$('tplClean').value,{occ,outer,names:tg.map(g=>g.name),tex:tg.map(g=>g.texname||'')}),nh=L.hid.reduce((a,x)=>a+x.reduce((b,y)=>b+y,0),0),ns=L.stray.reduce((a,x)=>a+x.reduce((b,y)=>b+y,0),0);
+ groups.forEach(g=>{g.uvm='';g.uvT=null});tg.forEach((g,i)=>{g.uvm='tpl';g.uvT=tplApply(L,i,Pl[i],!!dffSrc)});const nw=tplWeld(L,Pl,tg.map(g=>g.uvT),!!dffSrc);
+ rebuild();$('uvsel').value='tpl';drawUV();
+ return `UV template dibuat untuk ${tg.length} material:\n`+tg.map(g=>'\u2022 '+g.name).join('\n')+`\n\nMaterial lain (${groups.length-tg.length}) tidak diubah.\nPulau UV yang terpisah celah disambung ke body utama: ${nw}.\nDikeluarkan dari template: ${ns} segitiga (bagian dalam/mesin/kolong: ${nh}; sisanya garis/titik nyasar).\nTampak: ${L.rows.map(r=>r.join('+')).join(' / ')}  (fr=depan, rr=belakang, sr/sl=sisi, top=atas, bot=bawah)\nJika depan-belakang terbalik, centang "Balik depan\u2194belakang" lalu ketuk lagi. Simpan DFF untuk menerapkan.`}
+function drawTplPng(x,S){const tg=groups.filter(g=>g.uvm==='tpl'&&g.uvT),P=(g,i,q)=>[g.uvT[i*6+q*2]*S,(dffSrc?g.uvT[i*6+q*2+1]:1-g.uvT[i*6+q*2+1])*S],deg=(U,i)=>U[i*6]===U[i*6+2]&&U[i*6+1]===U[i*6+3]&&U[i*6]===U[i*6+4];
+ x.fillStyle='#e4e4e4';x.beginPath();for(const g of tg){const n=g.uvT.length/6;for(let i=0;i<n;i++){if(deg(g.uvT,i))continue;for(let q=0;q<3;q++){const p=P(g,i,q);q?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.closePath()}}x.fill();
+ x.lineJoin='round';x.strokeStyle='#000';x.lineWidth=Math.max(2,S/1000);x.beginPath();
+ const K=(p)=>Math.round(p[0])*(S+2)+Math.round(p[1]),E=new Map(),seg=[];
+ for(const g of tg){const n=g.uvT.length/6;for(let i=0;i<n;i++){if(deg(g.uvT,i))continue;const a=[0,1,2].map(q=>P(g,i,q));for(let q=0;q<3;q++){const p=a[q],r=a[(q+1)%3];x.moveTo(p[0],p[1]);x.lineTo(r[0],r[1]);const ka=K(p),kb=K(r),ek=ka<kb?ka*17000000+kb:kb*17000000+ka;E.set(ek,(E.get(ek)||0)+1);seg.push(ek,p[0],p[1],r[0],r[1])}}}
+ x.stroke();x.lineWidth=Math.max(4,S/600);x.beginPath();for(let k=0;k<seg.length;k+=5)if(E.get(seg[k])===1){x.moveTo(seg[k+1],seg[k+2]);x.lineTo(seg[k+3],seg[k+4])}x.stroke()}
+function drawTpl(c,S,white){const x=c.getContext('2d');x.fillStyle=white?'#fff':'#000';x.fillRect(0,0,S,S);if(!white){x.strokeStyle='#4aa3ff';x.lineWidth=2;x.strokeRect(1,1,S-2,S-2)}if(white){drawTplPng(x,S);return}
+ x.strokeStyle=white?'rgba(0,0,0,.85)':'rgba(255,255,255,.75)';x.lineWidth=white?Math.max(1,S/2400):1;x.beginPath();
+ for(const g of groups){if(g.uvm!=='tpl'||!g.uvT)continue;const n=g.uvT.length/6,step=Math.max(1,Math.floor(n/(white?400000:40000)));
+  for(let i=0;i<n;i+=step){const U=g.uvT;if(U[i*6]===U[i*6+2]&&U[i*6+1]===U[i*6+3]&&U[i*6]===U[i*6+4])continue;for(let q=0;q<3;q++){const X=g.uvT[i*6+q*2]*S,Y=(dffSrc?g.uvT[i*6+q*2+1]:1-g.uvT[i*6+q*2+1])*S;q?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath()}}
+ x.stroke()}
+async function savePng(name,u8){if(window.claude){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([u8],{type:'image/png'})});return}}catch(e){}}await saveFiles([{name,data:u8}],name.replace(/\.png$/,''))}
+// ---- pintu Lambo: UI ----
+let lbPlan=null,doorAng=0;
+const lbOpts=()=>({hinge:$('lbHinge').value,flip:$('lbFlip').checked,style:$('lbStyle').value,tilt:+$('lbTilt').value,rake:+$('lbRake').value});
+function lbRefresh(){lbRefresh0();pnRefresh('bonnet');pnRefresh('boot')}
+function lbRefresh0(){groups.forEach(g=>{g.door=null});lbPlan=null;if(!dffSrc){$('lbLog').textContent='Pintu Lambo hanya untuk file DFF.';return}
+ lbPlan=dffLambo(dffSrc.b,{...lbOpts(),dry:true});
+ if(lbPlan.error){$('lbLog').textContent='Tidak bisa memproses pintu: '+lbPlan.error+'\nFile tidak akan diubah.';return}
+ lbPlan.doors.forEach(d=>groups.forEach(g=>{if(d.geos.includes(g.gi))g.door={hinge:d.hinge,axis:d.axis,sgn:d.sgn,kind:'door'}}));
+ $('lbLog').textContent=(lbPlan.reverted&&lbPlan.reverted.length?`DFF ini sudah Lambo (${lbPlan.reverted.join(', ')}). Otomatis dikembalikan ke pintu standar dulu, lalu diubah ke model terpilih.\n`:'')+(lbOpts().style==='std'?'Mode: kembalikan ke pintu standar. Diterapkan saat Simpan DFF.':lbPlan.doors.length?`Model ${lbOpts().style==='tilt'?'2 (vertikal miring keluar '+lbOpts().tilt+'\u00B0)':lbOpts().style==='gull'?'3 (gullwing, engsel di tepi atas pintu)':lbOpts().style==='swan'?'4 (swan door, sumbu miring '+lbOpts().tilt+'\u00B0)':lbOpts().style==='bfly'?'5 (butterfly, sumbu miring '+lbOpts().tilt+'\u00B0, rake '+lbOpts().rake+'\u00B0)':'1 (gunting)'}. Terdeteksi ${lbPlan.doors.length} pintu: ${lbPlan.doors.map(d=>d.dummy+' ('+d.side+') \u2192 induk baru "'+d.newName+'"').join(', ')}.\nDiterapkan otomatis saat Simpan DFF. Geometri tidak dibelah (jumlah tetap).`:'Tidak ada pintu standar (door_lf/rf/lr/rr_dummy) yang perlu diubah.')+(lbPlan.skipped.length?'\nDilewati: '+lbPlan.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
+function lbSummary(){return lbPlan&&!lbPlan.error&&lbPlan.doors.length?`\nPintu Lambo: ${lbPlan.doors.length} pintu akan diubah otomatis saat Simpan DFF.`:''}
+function doorRot(dr){const al=dr.sgn*(dr.kind==='bonnet'?pnAng.bonnet:dr.kind==='boot'?pnAng.boot:doorAng)*Math.PI/180,c=Math.cos(al),s=Math.sin(al),h=dr.hinge,l=Math.hypot(...dr.axis)||1,a=dr.axis.map(x=>x/l);return p=>{const v=[p[0]-h[0],p[1]-h[1],p[2]-h[2]],d=a[0]*v[0]+a[1]*v[1]+a[2]*v[2],x=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];return[h[0]+v[0]*c+x[0]*s+a[0]*d*(1-c),h[1]+v[1]*c+x[1]*s+a[1]*d*(1-c),h[2]+v[2]*c+x[2]*s+a[2]*d*(1-c)]}}
+function rebuildDoors(){if(!gl||!model)return;const T=xf(opts());let any=false;
+ for(const b of bufs){const g=b.g;if(!g.door)continue;any=true;const dr=doorAng>0?doorRot(g.door):null,P=[],N=[];
+  for(const tri of model.groups.get(g.name)){const p=tri.map(t=>T(dr?dr(model.V[t[0]]):model.V[t[0]])),a=p[0],bb=p[1],c=p[2],u=[bb[0]-a[0],bb[1]-a[1],bb[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],x=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...x)||1;
+   for(let k=0;k<3;k++){P.push(...p[k]);N.push(x[0]/l,x[1]/l,x[2]/l)}}
+  gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(N),gl.STATIC_DRAW)}
+ if(any)draw()}
+var expDff=function(){const[r,n]=expDff0();let name=n;
+ if($('lbOn').checked){const L=dffLambo(r.bytes,lbOpts());
+  if(L.error)r.note+='\nPintu Lambo DILEWATI, file tidak diubah (gagal pemeriksaan: '+L.error+')';
+  else if(L.doors.length||L.reverted.length){r.bytes=L.bytes;const std=lbOpts().style==='std';
+   r.note+=(L.reverted.length?`\nPintu yang sudah Lambo dikembalikan ke standar dulu: ${L.reverted.join(', ')}.`:'')+(std?'\nPintu dalam bentuk STANDAR (Lambo dilepas).':`\nPintu Lambo: ${L.doors.length} pintu diubah (${L.doors.map(d=>d.dummy+' \u2192 induk '+d.newName).join(', ')}). Geometri tidak dibelah; frame induk ditambah dan titik pintu disesuaikan.`)+(L.skipped.length?'\nDilewati: '+L.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'');
+   const sf=std?'_standar':{tilt:'_lambo_miring',gull:'_lambo_gullwing',swan:'_lambo_swan',bfly:'_lambo_butterfly'}[lbOpts().style]||'_lambo';name=n.replace(/_uvfix\.dff$/,r.note.includes('Tidak ada perubahan UV')?sf+'.dff':'_uvfix'+sf+'.dff')}
+  else r.note+='\nPintu Lambo: tidak ada pintu yang perlu diubah'+(L.skipped.length?' ('+L.skipped.map(x=>x.name+': '+x.reason).join('; ')+')':'')}
+ return[r,name]}
+$('lbOn').onchange=()=>{};$('lbHinge').onchange=$('lbFlip').onchange=$('lbStyle').onchange=()=>{lbRefresh();rebuildDoors()};
+$('lbTilt').oninput=()=>{$('lbTiltV').textContent=$('lbTilt').value;lbRefresh();rebuildDoors()};
+$('lbRake').oninput=()=>{$('lbRakeV').textContent=$('lbRake').value;lbRefresh();rebuildDoors()};
+{const _sc=$('lbStyle').onchange;$('lbStyle').onchange=()=>{const d={tilt:20,swan:35,bfly:25}[$('lbStyle').value];if(d!==undefined){$('lbTilt').value=d;$('lbTiltV').textContent=d}if($('lbStyle').value==='bfly'){$('lbRake').value=30;$('lbRakeV').textContent=30}_sc()}}
+$('doorAng').oninput=()=>{doorAng=+$('doorAng').value;rebuildDoors()};
+// ---- Unduh semua (bertahap, layar dijaga menyala) ----
+let allBusy=false,wl=null;
+const tick=()=>new Promise(r=>setTimeout(r,25));
+async function wakeOn(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function wakeOff(){try{wl&&wl.release()}catch(e){}wl=null}
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(allBusy&&document.visibilityState==='visible')wakeOn()});
+function tplObjText(){const tg=groups.filter(g=>g.uvm==='tpl'&&g.uvT);if(!tg.length)return null;
+ let s='# GTA SA Model Studio - hanya material template UV\n',vb=1,tb=1,oi=0;
+ for(const g of tg){const T=model.groups.get(g.name),vm=new Map(),vl=[],tl=[],fl=[];
+  T.forEach((tri,i)=>{const f=[];for(let q=0;q<3;q++){const vi=tri[q][0];let k=vm.get(vi);if(k===undefined){k=vl.length;vm.set(vi,k);vl.push(model.V[vi])}
+   tl.push([g.uvT[i*6+q*2],dffSrc?1-g.uvT[i*6+q*2+1]:g.uvT[i*6+q*2+1]]);f.push((vb+k)+'/'+(tb+tl.length-1))}fl.push('f '+f.join(' '))});
+  const nm=(g.texname||g.name).replace(/[^\w.-]/g,'_')+'_'+(++oi);
+  s+='o '+nm+'\n'+vl.map(p=>'v '+p[0].toFixed(5)+' '+p[1].toFixed(5)+' '+p[2].toFixed(5)).join('\n')+'\n'+tl.map(p=>'vt '+p[0].toFixed(6)+' '+p[1].toFixed(6)).join('\n')+'\nusemtl '+nm+'\n'+fl.join('\n')+'\n';vb+=vl.length;tb+=tl.length}
+ return s}
+async function exportAll(){if(allBusy)return;const L=$('allLog'),P=$('allP'),out=[],rep=[];allBusy=true;await wakeOn();
+ try{if(!model)throw new Error('Impor OBJ atau DFF dulu');const base=clean(dffSrc?dffSrc.name:$('fn').value,40),steps=[];
+  const step=async(name,fn)=>{L.textContent='Memproses: '+name+'\u2026\n'+rep.join('\n');await tick();try{const r=await fn();if(r)rep.push('\u2714 '+name+(r===true?'':': '+r))}catch(e){rep.push('\u2718 '+name+': '+e.message)}P.value=Math.min(100,P.value+(100/6));await tick()};
+  P.value=0;
+  if($('allTpl').checked&&groups.some(isTpl)&&!groups.some(g=>g.uvm))await step('UV template (_remap & kaca)',()=>{buildTemplate();return true});
+  await step('DFF'+(dffSrc&&$('lbOn').checked?' + pintu Lambo':''),()=>{const[r,n]=expD();out.push({name:n,data:r.bytes});return n+' ('+Math.round(r.bytes.length/1024)+' KB)'+(r.note||'').replace(/\n/g,' ')});
+  if($('allTxd').checked)await step('TXD',()=>{const names=groups.filter(g=>g.on&&g.tex&&imgs[g.tex]);if(!names.length)return'dilewati (tidak ada tekstur gambar dimuat)';const[t,n]=expT();out.push({name:n,data:t});return n});
+  const haveTpl=groups.some(g=>g.uvm==='tpl'&&g.uvT);
+  if($('allPng').checked&&haveTpl)await step('PNG template',async()=>{let S=4096,bl=null;for(const z of[4096,2048]){S=z;const c=document.createElement('canvas');c.width=c.height=S;if(!c.getContext('2d'))continue;drawTpl(c,S,true);bl=await new Promise(r=>c.toBlob(r,'image/png'));if(bl)break}
+   if(!bl)throw new Error('perangkat tidak bisa membuat PNG');out.push({name:base+'_template_'+S+'.png',data:new Uint8Array(await bl.arrayBuffer())});return S+'\u00D7'+S});
+  if($('allObj').checked&&haveTpl)await step('OBJ template',()=>{const t=tplObjText();if(!t)return'dilewati';out.push({name:base+'_template.obj',data:new TextEncoder().encode(t)});return true});
+  out.push({name:'LAPORAN.txt',data:new TextEncoder().encode('GTA SA Model Studio - laporan\n\n'+rep.join('\n')+'\n')});
+  await step('Mengemas ZIP & menyimpan',async()=>{await saveFiles(out,base+'_hasil_lengkap');return out.length+' file'});P.value=100;
+  L.textContent='Selesai.\n'+rep.join('\n')+(window.claude?'\n(ZIP: ekstrak dulu, lalu ganti isi ke GTA SA)':'');
+  try{if(typeof Notification!=='undefined'&&Notification.permission==='granted')new Notification('GTA SA Model Studio',{body:'Semua hasil selesai diproses'})}catch(e){}
+ }catch(e){L.textContent='GAGAL: '+e.message}finally{allBusy=false;wakeOff()}}
+$('bAll').onclick=()=>{try{if(typeof Notification!=='undefined'&&Notification.permission==='default')Notification.requestPermission()}catch(e){}exportAll()};
+// ---- kap mesin & bagasi terbalik: UI ----
+const pnAng={bonnet:0,boot:0},pnIds={bonnet:'bn',boot:'bt'},pnPlan={};
+const pnOpts=k=>({mode:$(pnIds[k]+'Mode').value});
+function pnRefresh(k){const p=pnIds[k],L=$(p+'Log');pnPlan[k]=null;if(!dffSrc){L.textContent='Hanya untuk file DFF.';return}
+ const r=dffPanel(dffSrc.b,k,{...pnOpts(k),dry:true});pnPlan[k]=r;
+ if(r.error){L.textContent='Tidak bisa memproses: '+r.error+'\nFile tidak akan diubah.';return}
+ r.panels.forEach(d=>groups.forEach(g=>{if(d.geos.includes(g.gi))g.door={hinge:d.hinge,axis:d.axis,sgn:d.sgn,kind:k}}));
+ L.textContent=(r.reverted.length?'Sudah terbalik sebelumnya; dikembalikan ke standar dulu.\n':'')+(pnOpts(k).mode==='std'?'Mode: kembalikan ke standar. Diterapkan saat Simpan DFF.':r.panels.length?`Terdeteksi ${r.panels[0].dummy} \u2192 induk baru "${r.panels[0].newName}". Engsel dipindah ke tepi ${k==='bonnet'?'depan':'belakang'} panel. Diterapkan otomatis saat Simpan DFF. Geometri tidak dibelah.`:'Panel tidak ditemukan / tidak perlu diubah.')+(r.skipped.length?'\nDilewati: '+r.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
+for(const k of['bonnet','boot']){const p=pnIds[k];$(p+'Mode').onchange=()=>{lbRefresh();rebuildDoors()};$(p+'Ang').oninput=()=>{pnAng[k]=+$(p+'Ang').value;rebuildDoors()};$(p+'On').onchange=()=>{}}
+const expDff1=expDff;
+expDff=function(){const[r,n]=expDff1();let name=n,sfx='';
+ for(const k of['bonnet','boot']){const p=pnIds[k];if(!$(p+'On').checked)continue;const P=dffPanel(r.bytes,k,pnOpts(k)),nm=k==='bonnet'?'Kap mesin':'Bagasi';
+  if(P.error)r.note+=`\n${nm} terbalik DILEWATI, file tidak diubah (gagal pemeriksaan: ${P.error})`;
+  else if(P.panels.length||P.reverted.length){r.bytes=P.bytes;const std=pnOpts(k).mode==='std';sfx+=std?'_'+k+'std':'_'+k+'rev';
+   r.note+=(P.reverted.length?`\n${nm}: dikembalikan ke standar dulu.`:'')+(std?`\n${nm}: dalam bentuk STANDAR.`:`\n${nm} TERBALIK: engsel di tepi ${k==='bonnet'?'depan':'belakang'}, induk ${P.panels[0].newName}. Geometri tidak dibelah.`)+(P.skipped.length?'\nDilewati: '+P.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
+  else r.note+=`\n${nm} terbalik: tidak ada panel yang perlu diubah`+(P.skipped.length?' ('+P.skipped.map(x=>x.name+': '+x.reason).join('; ')+')':'')}
+ if(sfx)name=name.replace(/\.dff$/,sfx+'.dff');return[r,name]};
+const uvl=s=>$('uvlog').textContent=s;
+$('tplClean').onchange=$('tplOuter').onchange=$('tplCtr').onchange=()=>{if(model)$('bTpl').click()};
+$('bTpl').onclick=()=>{uvl('Memproses\u2026 (model besar bisa beberapa detik)');setTimeout(()=>{try{uvl(buildTemplate())}catch(e){uvl('GAGAL: '+e.message)}},30)};
+$('bTplPng').onclick=async()=>{try{if(!groups.some(g=>g.uvm==='tpl'))uvl(buildTemplate());const c=document.createElement('canvas');c.width=c.height=4096;drawTpl(c,4096,true);
+  const bl=await new Promise(r=>c.toBlob(r,'image/png'));await savePng(clean(dffSrc?dffSrc.name:$('fn').value,40)+'_template.png',new Uint8Array(await bl.arrayBuffer()));uvl('Gambar template 4096\u00D74096 disimpan.')}catch(e){uvl('GAGAL: '+e.message)}};
+$('bTplObj').onclick=async()=>{try{if(!groups.some(g=>g.uvm==='tpl'))uvl(buildTemplate());
+ const tg=groups.filter(g=>g.uvm==='tpl'&&g.uvT);if(!tg.length)throw new Error('Tidak ada material template');
+ let s='# GTA SA Model Studio - hanya material template UV\n',vb=1,tb=1,oi=0;
+ for(const g of tg){const T=model.groups.get(g.name),vm=new Map(),vl=[],tl=[],fl=[];
+  T.forEach((tri,i)=>{const f=[];for(let q=0;q<3;q++){const vi=tri[q][0];let k=vm.get(vi);if(k===undefined){k=vl.length;vm.set(vi,k);vl.push(model.V[vi])}
+   tl.push([g.uvT[i*6+q*2],dffSrc?1-g.uvT[i*6+q*2+1]:g.uvT[i*6+q*2+1]]);f.push((vb+k)+'/'+(tb+tl.length-1))}fl.push('f '+f.join(' '))});
+  const nm=(g.texname||g.name).replace(/[^\w.-]/g,'_')+'_'+(++oi);
+  s+='o '+nm+'\n'+vl.map(p=>'v '+p[0].toFixed(5)+' '+p[1].toFixed(5)+' '+p[2].toFixed(5)).join('\n')+'\n'+tl.map(p=>'vt '+p[0].toFixed(6)+' '+p[1].toFixed(6)).join('\n')+'\nusemtl '+nm+'\n'+fl.join('\n')+'\n';vb+=vl.length;tb+=tl.length}
+ const nm=clean(dffSrc?dffSrc.name:$('fn').value,40)+'_template';
+ await saveFiles([{name:nm+'.obj',data:new TextEncoder().encode(s)}],nm);uvl(`OBJ template disimpan (dalam ZIP): ${tg.length} material, hanya yang ada di template UV.`)}catch(e){uvl('GAGAL: '+e.message)}};
+const lv=()=>+$('uvlv').value;
+$('bUvA').onclick=()=>{if(!model)return uvl('Impor OBJ atau DFF dulu');uvl(groups.filter(isTpl).map(g=>{const d=uvPlan(model,g.name,lv()),pc=q=>Math.round(q*100)+'%';return `${g.name}: ${d.n} segitiga \u2014 tanpa UV ${d.miss}, NaN ${d.bad}, degenerat ${d.deg}, melar ${pc(d.stretch)}, tumpang tindih ${pc(d.overlap)}, di luar 0\u20131 ${d.out}\n  \u2192 ${d.why}`}).join('\n'))};
+$('bUvF').onclick=()=>{if(!model)return uvl('Impor OBJ atau DFF dulu');uvl('Memperbaiki\u2026');setTimeout(()=>{try{let n=0;groups.forEach(g=>{if(!isTpl(g)){g.uvm='';g.uvT=null}});const rows=groups.filter(isTpl).map(g=>{const d=uvPlan(model,g.name,lv());g.uvm=d.mode;applyUV(g);if(d.mode)n++;return `\u2022 ${g.name}: ${d.why}`});rebuild();const f=groups.findIndex(g=>g.uvm);if(f>=0){$('uvsel').value=f;$('uvw').value='new'}drawUV();
+  uvl((n?`${n} dari ${groups.filter(isTpl).length} material berakhiran _remap/_winstick/_winds/_windows diperbaiki (yang lain tidak disentuh). Cek di "Lihat UV" (Hasil/Asli), lalu Simpan DFF.`:'Tidak ada UV yang perlu diperbaiki pada tingkat ini. Coba tingkat Sedang atau Kuat.')+'\n'+rows.join('\n')+(n&&lv()<2?'\n\nMasih berantakan? Pilih tingkat Kuat lalu ketuk Perbaiki lagi.':''))}catch(e){uvl('GAGAL: '+e.message)}},30)};
+$('bUvR').onclick=()=>{groups.forEach(g=>{g.uvm='';g.uvT=null});rebuild();uvl('UV dikembalikan ke asli')};
+})()}
+</script></body></html>
