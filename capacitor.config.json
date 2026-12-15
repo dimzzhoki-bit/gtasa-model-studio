@@ -1,0 +1,7 @@
+{
+  "appId": "com.gtasa.modelstudio",
+  "appName": "GTA SA Model Studio",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

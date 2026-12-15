@@ -1,0 +1,13 @@
+{
+  "name": "gta-sa-model-studio",
+  "version": "2.5.0",
+  "private": true,
+  "description": "GTA SA Model Studio - APK wrapper (Capacitor)",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.2"
+  }
+}

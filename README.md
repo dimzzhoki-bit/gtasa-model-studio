@@ -1,21 +1,30 @@
-# GTA SA Model Studio
+# GTA SA Model Studio 2.5
 
-Aplikasi Android untuk bekerja dengan model kendaraan dan tekstur GTA: San Andreas. Antarmuka dibuat untuk layar sentuh dengan seluruh alat yang tersedia pada proyek sumber.
+APK Android berbasis Capacitor. Antarmuka dan alat aplikasi berada di `www/index.html`.
 
 ## Fitur
 
-- Impor OBJ/DFF, MTL, dan gambar tekstur.
-- Pratinjau model, pengaturan skala/orientasi, dan pengaturan material.
-- Perbaikan UV, pembuatan template UV, serta ekspor OBJ/PNG.
-- Ekspor DFF/TXD dan paket ZIP hasil konversi.
+- Impor model OBJ/DFF, MTL, dan gambar tekstur dengan pratinjau 3D.
+- Pengaturan model/material, orbit, pan, dan zoom.
+- Perbaikan UV dan pembuatan template.
 - Pengaturan serta pratinjau pintu Lambo, kap mesin, dan bagasi.
-- Ekstraksi RPF terbuka ke YFT/YTD dan konversi YTD ke TXD.
-- Penyimpanan hasil ke folder Download Android.
+- Ekspor DFF/TXD/OBJ/PNG dan paket ZIP, termasuk YTD/TXD dan RPF/YFT.
+- Penyimpanan hasil melalui menu Share Android.
 
 ## Mengunduh APK
 
-Buka tab **Releases**, unduh `GTASA-Model-Studio-v*.apk`, lalu izinkan pemasangan aplikasi dari sumber ini pada perangkat Android. APK di GitHub Release dibangun sebagai debug APK yang dapat dipasang.
+Buka **Releases** dan unduh `GTASA-Model-Studio-v2.5.0.apk`. APK dibangun sebagai debug build dan berjalan dalam orientasi landscape.
 
-## Build
+## Build lokal
 
-Proyek membutuhkan JDK 17 dan Gradle 8.7. Jalankan `gradle assembleDebug` dari direktori ini. GitHub Actions juga membangun APK; push tag berawalan `v` akan menerbitkan APK sebagai GitHub Release.
+Gunakan Node.js 20 dan JDK 17:
+
+```sh
+npm install
+npx cap add android
+npx cap sync android
+cd android
+./gradlew assembleDebug --no-daemon
+```
+
+GitHub Actions membangun APK untuk setiap tag `v*` dan melampirkannya pada GitHub Release.

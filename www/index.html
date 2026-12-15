@@ -1,93 +1,86 @@
 <!DOCTYPE html>
-<html lang="id"><head>
-<script>
-/* Jembatan unduhan untuk aplikasi Android: link download blob -> folder Download */
-(function(){
-  if(!window.AndroidSave) return;
-  var origClick = HTMLAnchorElement.prototype.click;
-  function toB64(u8){var s='',i,CH=0x8000;for(i=0;i<u8.length;i+=CH){s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));}return btoa(s);}
-  async function saveBlobUrl(url,name){
-    try{
-      var blob=await (await fetch(url)).blob();
-      var buf=new Uint8Array(await blob.arrayBuffer());
-      if(!AndroidSave.begin(name||'hasil.bin',blob.type||'application/octet-stream'))return;
-      var STEP=3*256*1024; /* kelipatan 3 byte agar base64 tidak bergeser */
-      for(var o=0;o<buf.length;o+=STEP){
-        if(!AndroidSave.chunk(toB64(buf.subarray(o,Math.min(o+STEP,buf.length)))))return;
-      }
-      AndroidSave.end();
-    }catch(e){alert('Gagal menyimpan: '+(e&&e.message||e));}
-  }
-  HTMLAnchorElement.prototype.click=function(){
-    if(this.hasAttribute('download') && /^(blob:|data:)/.test(this.href)){
-      saveBlobUrl(this.href,this.getAttribute('download'));
-      return;
-    }
-    return origClick.apply(this,arguments);
-  };
-})();
-</script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>GTA SA Model Studio 2</title>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="theme-color" content="#05060d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GTA SA Model Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#17191c;--panel:#222529;--panel2:#2b2f34;--line:#383d43;--t:#e7e9eb;--m:#a1a7ad;--a:#e59b2f;--a2:#ffc15c;--green:#67d89b}
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--t);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.editorbar{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#202327;border-bottom:1px solid #3a3f45}
-.brandmark{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:5px;background:linear-gradient(145deg,#ffc15c,#be741e);color:#17191c;font-size:19px;font-weight:900}
-.brandcopy{flex:none;min-width:148px}
-.brandcopy strong{display:block;font-size:12px;letter-spacing:.06em}
-.brandcopy small{display:block;color:var(--m);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
-.editor-nav{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
-.editor-nav::-webkit-scrollbar{display:none}
-.editor-nav a{flex:none;text-decoration:none;color:#b8bec4;background:#2b2f34;border:1px solid #41464c;border-radius:4px;padding:6px 8px;font-size:9px;font-weight:800;letter-spacing:.04em}
-.editor-nav a:active,.editor-nav a:focus{color:#fff;border-color:var(--a)}
-.status-pill{flex:none;border:1px solid #67d89b55;border-radius:3px;color:var(--green);padding:4px 7px;font-size:9px;font-weight:800;letter-spacing:.07em}
-.editor-shell{height:calc(100dvh - 56px);min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,38vw);gap:1px;background:#101214}
-.viewport-pane{min-width:0;min-height:0;display:flex;flex-direction:column;background:#191c20}
-.viewport-head,.viewport-foot{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#222529;border-bottom:1px solid #353a40;color:#afb5bb;font-size:10px;font-weight:800;letter-spacing:.08em}
-.viewport-head span:last-child,.viewport-foot span:last-child{color:#828a91;font-size:9px}
-.viewport-canvas{position:relative;flex:1;min-height:0;background-color:#171a1e;background-image:linear-gradient(#25292d 1px,transparent 1px),linear-gradient(90deg,#25292d 1px,transparent 1px);background-size:32px 32px}
-#cv{width:100%;height:100%;min-height:0;display:block;touch-action:none;background:radial-gradient(ellipse at 50% 45%,#30353a,#171a1e 76%);margin:0}
-.viewport-foot{border-top:1px solid #353a40;border-bottom:0}
-.inspector{min-width:0;min-height:0;overflow:auto;background:#1a1d21;overscroll-behavior:contain;scrollbar-color:#555b61 #222529;scrollbar-width:thin}
-.pn{background:#24282d;border:1px solid #373c42;margin:7px;padding:10px;border-radius:5px}
-h3{margin:0 0 9px;font-size:10px;color:var(--a2);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-button,select,input[type=text],input[type=number]{font:inherit;color:var(--t);background:#171a1e;border:1px solid #42484f;border-radius:4px;padding:7px 9px;min-height:36px;outline:none}
-button{font-weight:700;transition:transform .15s ease,border-color .15s ease,filter .15s ease}
-button:active{transform:scale(.98)}
-button:hover{border-color:#8b9298;filter:brightness(1.08)}
-button.pri{background:linear-gradient(135deg,#ffc15c,#d88725);color:#1b1711;border:0}
-select{max-width:100%}
-input[type=checkbox]{accent-color:var(--a);width:17px;height:17px;vertical-align:middle}
-input[type=range]{accent-color:var(--a);min-height:24px}
-input:focus,select:focus,button:focus-visible{border-color:var(--a2);box-shadow:0 0 0 3px #f2a90025}
-.r{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:7px 0}
-.r label{color:#c6cbd0;font-size:11px}
-details>summary{cursor:pointer;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary:after{content:"＋";float:right;color:var(--a2);font-size:16px}
-details[open]>summary:after{content:"−"}
-.mat{border-top:1px solid #383d43;padding:9px 0}.mat b{word-break:break-all}
-#log,#allLog,#uvlog,#lbLog,#bnLog,#btLog,#rlog,#ylog{font-size:12px;color:var(--m);white-space:pre-wrap;line-height:1.55}
-progress{height:9px;border:0;border-radius:99px;overflow:hidden;background:#26313b}
-progress::-webkit-progress-bar{background:#26313b}
-progress::-webkit-progress-value{background:linear-gradient(90deg,#ce8129,#ffc15c);border-radius:99px}
-#uvc{border:1px solid #41464c}
-@media(max-width:720px){.editorbar{gap:6px;padding:0 7px}.brandcopy{min-width:115px}.brandcopy strong{font-size:10px}.editor-nav{gap:3px}.editor-nav a{padding:6px;font-size:8px}.editor-shell{grid-template-columns:minmax(0,1fr) minmax(290px,44vw)}.pn{margin:5px;padding:8px}}
-@media(max-height:420px) and (orientation:landscape){.editorbar{height:48px}.editor-shell{height:calc(100dvh - 48px)}.viewport-head,.viewport-foot{height:27px}.pn{margin:4px;padding:7px}.r{margin:5px 0}}
-</style></head><body>
-<header class="editorbar"><div class="brandmark">M</div><div class="brandcopy"><strong>GTA SA MODEL STUDIO</strong><small>Vehicle Editor · v2.0</small></div><nav class="editor-nav" aria-label="Panel editor"><a href="#panel-import">MODEL</a><a href="#panel-uv">UV</a><a href="#panel-doors">DOORS</a><a href="#panel-export">EXPORT</a><a href="#panel-rpf">RPF</a><a href="#panel-ytd">YTD</a></nav><span class="status-pill">● READY</span></header>
-<div class="editor-shell">
-<main class="viewport-pane"><div class="viewport-head"><span>3D VIEWPORT</span><span>MODEL PREVIEW</span></div><div class="viewport-canvas"><canvas id="cv"></canvas></div><div class="viewport-foot"><span>GTA SAN ANDREAS · MODEL WORKSPACE</span><span>PREVIEW</span></div></main>
-<aside class="inspector" aria-label="Model editor tools">
-<div class="pn" id="panel-import"><h3>01 · IMPORT MODEL</h3>
+:root{--bg:#05060d;--p:#0c1230;--t:#dfe8ff;--m:#8c9bd0;--a:#00f0ff;--c:#00f0ff;--k:#ff2bd6;--g:#39ff88;--ln:#1d2a66}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column;background:radial-gradient(900px 420px at 85% -10%,#1b0d3d 0%,transparent 60%),radial-gradient(700px 400px at -10% 110%,#052f4a 0%,transparent 55%),var(--bg)}
+#top{display:flex;align-items:center;gap:6px;padding:env(safe-area-inset-top) 8px 0 10px;background:linear-gradient(180deg,#0b1130,#060818);border-bottom:1px solid #00f0ff66;box-shadow:0 2px 20px #00f0ff22;flex:none}
+.brand{display:flex;flex-direction:column;line-height:1;font-size:9px;letter-spacing:.2em;color:var(--m);font-weight:700;padding-right:8px;border-right:1px solid var(--ln)}
+.brand b{font-size:12px;letter-spacing:.14em;color:var(--c);text-shadow:0 0 10px var(--c),0 0 22px #00f0ff77}
+#tabs{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#8fa0d8;min-height:42px;padding:6px 13px;white-space:nowrap;font-weight:700;letter-spacing:.06em;font-size:12px;box-shadow:none}
+#tabs button.on{color:var(--c);border-bottom-color:var(--c);text-shadow:0 0 10px var(--c);background:linear-gradient(180deg,transparent,#00f0ff18)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#view{position:relative;height:38vh;min-height:200px;flex:none;background:radial-gradient(circle at 50% 62%,#0d1640 0%,#04050d 78%);border-bottom:1px solid var(--ln)}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:8px;bottom:8px;font:600 11px ui-monospace,Menlo,monospace;color:var(--c);text-shadow:0 0 8px #00f0ff99;background:#04061499;padding:4px 8px;border:1px solid #00f0ff44;border-radius:6px;pointer-events:none;max-width:70%}
+#navm{position:absolute;right:8px;top:8px;display:flex;gap:4px}
+#navm button{min-height:30px;padding:3px 10px;font-size:11px;letter-spacing:.08em;background:#060a1ccc}
+#navm button.on{color:#04060f;background:linear-gradient(90deg,#00e5ff,#7a5cff);border-color:transparent;box-shadow:0 0 12px #00e5ff99}
+#side{flex:1;min-height:0;overflow-y:auto;padding:4px 0 10px;scrollbar-width:thin;scrollbar-color:#00f0ff55 transparent}
+#side::-webkit-scrollbar{width:6px}#side::-webkit-scrollbar-thumb{background:#00f0ff55;border-radius:3px}
+.page{display:none}.page.on{display:block}
+.pn{background:linear-gradient(180deg,rgba(15,22,54,.94),rgba(8,12,30,.94));border:1px solid var(--ln);border-radius:12px;margin:8px;padding:10px 12px;box-shadow:0 0 0 1px #00f0ff0d inset,0 0 18px #00f0ff10}
+h3{margin:0 0 8px;font-size:12px;color:var(--c);font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-shadow:0 0 8px #00f0ff88;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:3px;height:14px;background:linear-gradient(180deg,var(--c),var(--k));border-radius:2px;box-shadow:0 0 8px var(--c)}
+details.pn>summary{color:#ff7be9;font-weight:700;letter-spacing:.05em;cursor:pointer;outline:none}
+select{max-width:100%}.r label{max-width:100%;min-width:0}
+button,select,input[type=text],input[type=number]{font:inherit;color:var(--t);background:#070b1f;border:1px solid #2b3d86;border-radius:8px;padding:8px 11px;min-height:38px}
+button{background:linear-gradient(180deg,#111b4a,#0a1130);font-weight:600;letter-spacing:.02em;transition:box-shadow .15s,border-color .15s}
+button:active{border-color:var(--c);box-shadow:0 0 14px #00f0ffaa}
+button.pri{background:linear-gradient(90deg,#00e5ff,#6d5cff 55%,#ff2bd6);color:#04060f;border:0;font-weight:800;box-shadow:0 0 14px #00e5ff66,0 0 24px #ff2bd633}
+select:focus,input:focus{outline:none;border-color:var(--c);box-shadow:0 0 10px #00f0ff77}
+input[type=checkbox],input[type=range]{accent-color:var(--c)}
+progress{height:8px;border:0;border-radius:6px;background:#0a1130;overflow:hidden}
+progress::-webkit-progress-bar{background:#0a1130;border-radius:6px}progress::-webkit-progress-value{background:linear-gradient(90deg,#00e5ff,#ff2bd6);box-shadow:0 0 10px #00e5ff}progress::-moz-progress-bar{background:linear-gradient(90deg,#00e5ff,#ff2bd6)}
+.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.mat{border-top:1px solid var(--ln);padding:8px 0}.mat b{word-break:break-all;color:#bff7ff}
+#log,#uvlog,#lbLog,#bnLog,#btLog,#allLog,#rlog,#ylog{font-size:12.5px;color:var(--m);white-space:pre-wrap}
+#uvc{border:1px solid var(--c);box-shadow:0 0 16px #00f0ff44;border-radius:8px}
+#status{flex:none;display:flex;align-items:center;gap:8px;padding:5px 10px calc(5px + env(safe-area-inset-bottom));background:#050716;border-top:1px solid #00f0ff55;font:12px ui-monospace,Menlo,monospace;color:#8fe9ff;white-space:nowrap;overflow:hidden}
+#status .dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:pl 1.6s infinite;flex:none}
+@keyframes pl{50%{opacity:.35}}
+#stTxt{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){#top{flex-wrap:wrap;padding-top:calc(env(safe-area-inset-top) + 4px)}.brand{flex:1 0 100%;flex-direction:row;align-items:baseline;gap:8px;border:0;padding:0 0 2px}#tabs{flex:1 0 100%}#tabs button{padding:6px 6px;font-size:11.5px;letter-spacing:.03em}}
+@media (orientation:landscape) and (min-width:640px){
+ main{flex-direction:row}
+ #side{order:1;flex:none;width:min(46vw,440px);border-right:1px solid var(--ln)}
+ #view{order:2;flex:1;height:auto;border-bottom:0}
+}
+</style><script>
+/* Simpan/unduh file: di APK (Capacitor) lewat Filesystem+Share, di browser lewat <a download> */
+window.saveOut=function(name,blob){
+  var C=window.Capacitor,P=C&&C.Plugins;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem){
+    var r=new FileReader();
+    r.onload=function(){
+      var b64=String(r.result).split(',')[1]||'';
+      P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'})
+        .then(function(w){return P.Share.share({title:name,url:w.uri,dialogTitle:'Simpan / bagikan '+name})})
+        .catch(function(e){if(e&&/cancel/i.test(String(e.message||e)))return;alert('Gagal menyimpan: '+(e&&e.message||e))});
+    };
+    r.readAsDataURL(blob);return;
+  }
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+};
+</script>
+</head><body>
+<div id="app">
+<header id="top"><div class="brand"><span>GTA SA</span><b>MODEL STUDIO</b></div>
+<nav id="tabs"><button data-tab="file" class="on">FILE</button><button data-tab="door">PINTU</button><button data-tab="panel">KAP/BAGASI</button><button data-tab="uv">UV</button><button data-tab="tex">TEKSTUR</button><button data-tab="exp">EKSPOR</button></nav></header>
+<main>
+<section id="view"><canvas id="cv"></canvas><div id="hud">Belum ada model — buka tab FILE</div><div id="navm"><button id="mZoom">ZOOM</button><button id="mPan">PAN</button><button id="mOrb" class="on">ORBIT</button><button id="mFit">⟲</button></div></section>
+<aside id="side">
+<div class="page on" data-page="file">
+<div class="pn"><h3>1. IMPOR</h3>
 <div class="r"><button class="pri" id="bOpen">Pilih OBJ / DFF + MTL + gambar</button></div>
-<input id="fIn" type="file" multiple accept=".obj,.mtl,.dff,image/*" hidden>
+<input id="fIn" type="file" multiple hidden>
 <div id="log">Pilih file .obj atau .dff (boleh sekaligus .mtl dan tekstur PNG/JPG). Untuk memperbaiki UV DFF, pilih file .dff.</div></div>
-<details class="pn" id="panel-settings"><summary style="font-weight:600;color:var(--m);font-size:12px">Pengaturan lanjutan (skala, per material)</summary>
+<details class="pn"><summary style="font-weight:600;color:var(--m);font-size:14px">Pengaturan lanjutan (skala, per material)</summary>
 <div class="r"><label>Skala <input id="sc" type="number" value="1" step="any" style="width:90px"></label>
 <label>Nama frame <input id="fn" type="text" value="model" style="width:120px"></label></div>
 <div class="r"><label><input type="checkbox" id="yz"> Y-up → Z-up</label>
@@ -95,12 +88,32 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#ce8129,#ffc15
 <div class="r"><button id="rz">Putar Z 90°</button><button id="fit">Reset kamera</button>
 <label>Maks tekstur <select id="mx"><option>64</option><option>128</option><option selected>256</option><option>512</option></select></label></div>
 <div id="mats"></div></details>
-<div class="pn" id="panel-batch"><h3>⬇ UNDUH SEMUA HASIL (1 ZIP)</h3>
-<div class="r"><button class="pri" id="bAll" style="flex:1;min-height:50px">⬇ Proses &amp; unduh semua</button></div>
-<div class="r"><label><input type="checkbox" id="allTpl" checked> UV template otomatis</label><label><input type="checkbox" id="allPng" checked> PNG 4096</label><label><input type="checkbox" id="allObj" checked> OBJ template</label><label><input type="checkbox" id="allTxd" checked> TXD</label></div>
-<progress id="allP" value="0" max="100" style="width:100%"></progress>
-<div id="allLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">DFF (dengan pintu Lambo), UV template, PNG, OBJ, dan TXD diproses bertahap lalu dikemas dalam satu ZIP. Layar dijaga tetap menyala selama proses.</div></div>
-<div class="pn" id="panel-uv"><h3>02 · UV WORKSPACE</h3>
+</div>
+<div class="page" data-page="door">
+<div class="pn"><h3>🚪 PINTU LAMBO (otomatis untuk semua DFF)</h3>
+<div class="r"><label><input type="checkbox" id="lbOn" checked> Ubah pintu jadi Lambo saat Simpan DFF</label></div>
+<div class="r"><label>Model <select id="lbStyle"><option value="std">Kembalikan ke pintu standar (tanpa Lambo)</option><option value="scissor" selected>Model 1: Lambo gunting (naik lurus)</option><option value="tilt">Model 2: Lambo vertikal miring keluar (seperti gambar)</option><option value="gull">Model 3: Gullwing (buka dari samping, naik ke atas)</option><option value="swan">Model 4: Swan door (naik sambil membuka keluar)</option><option value="bfly">Model 5: Butterfly door (engsel tiang A, naik ke atas-luar)</option><option value="slide">Model 6: Geser ke belakang (lengkung, perkiraan)</option><option value="rscis">Model 7: Lambo engsel belakang (depan pintu naik)</option></select></label></div>
+<div class="r"><label style="flex:1">Kemiringan sumbu (Model 2/4/5): <b id="lbTiltV">20</b>° <input type="range" id="lbTilt" min="0" max="40" value="20" style="width:100%"></label></div>
+<div class="r"><label style="flex:1">Rake engsel tiang A (Model 5): <b id="lbRakeV">30</b>° <input type="range" id="lbRake" min="0" max="50" value="30" style="width:100%"></label></div>
+<div class="r"><label style="flex:1">Radius lengkung geser (Model 6): <b id="lbRadV">1.2</b> m <input type="range" id="lbRad" min="0.4" max="3" step="0.1" value="1.2" style="width:100%"></label></div>
+<div class="r"><label>Engsel <select id="lbHinge"><option value="auto" selected>Otomatis</option><option value="orig">Posisi dummy asli</option><option value="front">Tepi depan pintu</option></select></label><label><input type="checkbox" id="lbFlip"> Balik arah angkat</label></div>
+<div class="r"><label style="flex:1">Preview buka pintu <input type="range" id="doorAng" min="0" max="70" value="0" style="width:100%"></label></div>
+<div id="lbLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: pintu terdeteksi dan disiapkan otomatis.</div></div>
+</div>
+<div class="page" data-page="panel">
+<div class="pn"><h3>🔧 KAP MESIN (BONNET) TERBALIK</h3>
+<div class="r"><label><input type="checkbox" id="bnOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
+<div class="r"><label>Mode <select id="bnMode"><option value="rev" selected>Terbalik (engsel di depan, kap naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
+<div class="r"><label style="flex:1">Preview buka <input type="range" id="bnAng" min="0" max="70" value="0" style="width:100%"></label></div>
+<div id="bnLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
+<div class="pn"><h3>🧳 BAGASI (BOOT) TERBALIK</h3>
+<div class="r"><label><input type="checkbox" id="btOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
+<div class="r"><label>Mode <select id="btMode"><option value="rev" selected>Terbalik (engsel di belakang, bagasi naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
+<div class="r"><label style="flex:1">Preview buka <input type="range" id="btAng" min="0" max="70" value="0" style="width:100%"></label></div>
+<div id="btLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
+</div>
+<div class="page" data-page="uv">
+<div class="pn"><h3>2. PERBAIKI UV</h3>
 <div class="r"><button class="pri" id="bTpl" style="flex:1;min-height:50px">🚗 Buat UV template (_remap &amp; kaca)</button></div>
 <div class="r"><label>Pembersihan garis/titik <select id="tplClean"><option value="0">Ringan</option><option value="1">Sedang</option><option value="2">Kuat</option><option value="3">Maksimal</option><option value="4" selected>Ekstrem (hanya panel body utama)</option></select></label></div>
 <div class="r"><label><input type="checkbox" id="tplCtr" checked> Sisi kiri &amp; kanan menghadap ke tengah (atap dekat tampak atas, bagian depan sama-sama ke kiri)</label></div>
@@ -113,38 +126,33 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#ce8129,#ffc15
 <div class="r"><label>Lihat UV <select id="uvsel"></select></label><select id="uvw"><option value="new">Hasil</option><option value="old">Asli</option></select></div>
 <canvas id="uvc" width="420" height="420" style="width:100%;max-width:420px;aspect-ratio:1;background:#000;border-radius:8px"></canvas>
 <div id="uvlog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file OBJ/DFF di atas, lalu ketuk Buat UV template. Hanya material yang NAMANYA BERAKHIRAN _remap, _winstick, _winds, _windows yang diubah; material lain tidak disentuh.</div></div>
-<div class="pn" id="panel-doors"><h3>03 · DOOR RIG</h3>
-<div class="r"><label><input type="checkbox" id="lbOn" checked> Ubah pintu jadi Lambo saat Simpan DFF</label></div>
-<div class="r"><label>Model <select id="lbStyle"><option value="std">Kembalikan ke pintu standar (tanpa Lambo)</option><option value="scissor" selected>Model 1: Lambo gunting (naik lurus)</option><option value="tilt">Model 2: Lambo vertikal miring keluar (seperti gambar)</option><option value="gull">Model 3: Gullwing (buka dari samping, naik ke atas)</option><option value="swan">Model 4: Swan door (naik sambil membuka keluar)</option><option value="bfly">Model 5: Butterfly door (engsel tiang A, naik ke atas-luar)</option></select></label></div>
-<div class="r"><label style="flex:1">Kemiringan sumbu (Model 2/4/5): <b id="lbTiltV">20</b>° <input type="range" id="lbTilt" min="0" max="40" value="20" style="width:100%"></label></div>
-<div class="r"><label style="flex:1">Rake engsel tiang A (Model 5): <b id="lbRakeV">30</b>° <input type="range" id="lbRake" min="0" max="50" value="30" style="width:100%"></label></div>
-<div class="r"><label>Engsel <select id="lbHinge"><option value="auto" selected>Otomatis</option><option value="orig">Posisi dummy asli</option><option value="front">Tepi depan pintu</option></select></label><label><input type="checkbox" id="lbFlip"> Balik arah angkat</label></div>
-<div class="r"><label style="flex:1">Preview buka pintu <input type="range" id="doorAng" min="0" max="70" value="0" style="width:100%"></label></div>
-<div id="lbLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: pintu terdeteksi dan disiapkan otomatis.</div></div>
-<div class="pn"><h3>HOOD / BONNET</h3>
-<div class="r"><label><input type="checkbox" id="bnOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
-<div class="r"><label>Mode <select id="bnMode"><option value="rev" selected>Terbalik (engsel di depan, kap naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
-<div class="r"><label style="flex:1">Preview buka <input type="range" id="bnAng" min="0" max="70" value="0" style="width:100%"></label></div>
-<div id="bnLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
-<div class="pn"><h3>TRUNK / BOOT</h3>
-<div class="r"><label><input type="checkbox" id="btOn" checked> Terapkan otomatis saat Simpan DFF</label></div>
-<div class="r"><label>Mode <select id="btMode"><option value="rev" selected>Terbalik (engsel di belakang, bagasi naik ke atas)</option><option value="std">Kembalikan ke standar</option></select></label></div>
-<div class="r"><label style="flex:1">Preview buka <input type="range" id="btAng" min="0" max="70" value="0" style="width:100%"></label></div>
-<div id="btLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: otomatis dideteksi.</div></div>
-<div class="pn" id="panel-export"><h3>04 · EXPORT / GTA SA</h3>
-<div class="r"><button class="pri" id="eD">Simpan DFF</button><button class="pri" id="eT">Simpan TXD</button><button class="pri" id="eB">Keduanya</button></div></div>
-<div class="pn" id="panel-rpf"><h3>05 · RPF → YFT / YTD</h3>
+</div>
+<div class="page" data-page="tex">
+<div class="pn"><h3>4. RPF → YFT / YTD</h3>
 <div class="r"><button class="pri" id="bRpf">Pilih file .rpf</button></div><input id="rpfIn" type="file" hidden>
 <div id="rlog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Hanya RPF tanpa enkripsi (OPEN) yang bisa dibuka. RPF asli GTA V terenkripsi dan tidak didukung.</div>
 <div id="rlist"></div>
 <div class="r"><label><input type="checkbox" id="rConv" checked> Ubah YTD → TXD saat ekstrak</label></div>
 <div class="r"><button id="rAll">Pilih/batal semua</button><button class="pri" id="rGo">Ekstrak ke ZIP</button></div></div>
-<div class="pn" id="panel-ytd"><h3>06 · YTD → TXD</h3>
+<div class="pn"><h3>5. YTD → TXD (GTA SA)</h3>
 <div class="r"><button class="pri" id="bYtd">Pilih file .ytd</button><label>Maks tekstur <select id="ym"><option>128</option><option>256</option><option selected>512</option><option>1024</option><option value="0">Asli</option></select></label></div>
 <div class="r"><label><input type="checkbox" id="yx" checked> Lewati normal/specular map (_nrm, _spec, dll)</label></div>
 <input id="ytdIn" type="file" multiple hidden>
 <div id="ylog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Nama tekstur dipertahankan dari YTD.</div></div>
- </aside></div>
+</div>
+<div class="page" data-page="exp">
+<div class="pn"><h3>⬇ UNDUH SEMUA HASIL (1 ZIP)</h3>
+<div class="r"><button class="pri" id="bAll" style="flex:1;min-height:50px">⬇ Proses &amp; unduh semua</button></div>
+<div class="r"><label><input type="checkbox" id="allTpl" checked> UV template otomatis</label><label><input type="checkbox" id="allPng" checked> PNG 4096</label><label><input type="checkbox" id="allObj" checked> OBJ template</label><label><input type="checkbox" id="allTxd" checked> TXD</label></div>
+<progress id="allP" value="0" max="100" style="width:100%"></progress>
+<div id="allLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">DFF (dengan pintu Lambo), UV template, PNG, OBJ, dan TXD diproses bertahap lalu dikemas dalam satu ZIP. Layar dijaga tetap menyala selama proses.</div></div>
+<div class="pn"><h3>3. EKSPOR (GTA San Andreas)</h3>
+<div class="r"><button class="pri" id="eD">Simpan DFF</button><button class="pri" id="eT">Simpan TXD</button><button class="pri" id="eB">Keduanya</button></div></div>
+</div>
+</aside>
+</main>
+<footer id="status"><span class="dot"></span><span id="stTxt">Siap. Buka tab FILE untuk memilih OBJ / DFF.</span></footer>
+</div>
 <script>
 // ===================== INTI KONVERSI (diuji di Node) =====================
 const RW=0x1803FFFF;
@@ -332,7 +340,7 @@ function dffLambo(u8,opt){opt=opt||{};const R0={bytes:u8,doors:[],skipped:[],err
   const r=lamboRun(base,opt);r.reverted=R0.reverted;r.skipped=[...rv.skipped,...r.skipped];return r}
  catch(e){R0.error=e.message;R0.bytes=u8;R0.reverted=[];return R0}}
 // Kembalikan pintu yang sudah Lambo (hasil tool ini, termasuk versi lama) ke struktur standar SA: hapus dummy induk d_xx, anak identitas, titik pintu dikembalikan.
-const LB_CFG={dm:n=>!!LB_DOORS[n.toLowerCase()],pat:/^d_(lf|rf|lr|rr)(_\d+)?$/i,hinge:(Lc,mn,mx)=>Math.abs(Lc.R[1][2])>0.9?[(mn[0]+mx[0])/2,Lc.t[1],mn[2]+0.32*(mx[2]-mn[2])]:Lc.t.slice()};
+const LB_CFG={dm:n=>!!LB_DOORS[n.toLowerCase()],pat:/^d_(lf|rf|lr|rr)(_\d+)?$/i,hinge:(Lc,mn,mx,pts,nm)=>{const R=Lc.R,left=/^door_l/i.test(nm||''),cx=(mn[0]+mx[0])/2;if(Math.abs(R[1][2])>0.9)return[cx,Lc.t[1],mn[2]+0.32*(mx[2]-mn[2])];if(Math.abs(R[2][2])>0.9&&Math.abs(Lc.t[0]-cx)>0.25)return[cx,mx[1],Lc.t[2]];if(Math.abs(R[0][2])>0.9&&(left?R[0][2]<0:R[0][2]>0))return[Lc.t[0],mx[1],Lc.t[2]];return Lc.t.slice()}};
 function lamboRevert(u8,cfg){cfg=cfg||LB_CFG;const out={bytes:u8,names:[],skipped:[]};
  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=o=>dv.getUint32(o,true);
  const top=rwKids(u8,0,u8.length).find(h=>h.t===0x10);if(!top)return out;
@@ -355,7 +363,7 @@ function lamboRevert(u8,cfg){cfg=cfg||LB_CFG;const out={bytes:u8,names:[],skippe
    const ex=rwKids(u8,G.h.d,G.h.d+G.h.s).find(x=>x.t===3),et=ex?rwKids(u8,ex.d,ex.d+ex.s).map(x=>x.t):[];if(et.includes(0x116)||et.includes(0x253F2F8))return sk('geometri pintu punya data tambahan')}
   const Lc=aFrom(fr[c].m),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],pts=[];
   for(const a of kg){const G=D1.geos[a.g],M=aMul(Lc,aFrom(fr[a.f].m));for(const p of G.pos){const q=aApply(M,p);pts.push(q);for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],q[k]);mx[k]=Math.max(mx[k],q[k])}}}
-  const H=cfg.hinge(Lc,mn,mx,pts),Dstd={R:[[1,0,0],[0,1,0],[0,0,1]],t:H},kid=new Map();
+  const H=cfg.hinge(Lc,mn,mx,pts,fr[d].name),Dstd={R:[[1,0,0],[0,1,0],[0,0,1]],t:H},kid=new Map();
   for(const k of kids){const A=aMul(aInv(Dstd),aMul(Lc,aFrom(fr[k].m)));if(!isOrtho(A.R))return sk('frame pintu berskala');kid.set(k,A)}
   plan.set(d,{c,kg,kid,Dstd});removed.add(c)}
  if(!plan.size)return out;
@@ -409,20 +417,23 @@ function lamboRun(u8,opt){const res={bytes:u8,doors:[],skipped:[],error:null},dv
   const kg=atoms.filter(a=>kids.includes(a.f));if(!kg.length)return sk('tidak ada geometri pintu');
   for(const a of kg){const G=D1.geos[a.g];if(!G||G.vOff===undefined||!G.pos||G.nv===undefined)return sk('geometri pintu tidak terbaca');if(gref.get(a.g)!==1)return sk('geometri pintu dipakai bersama frame lain');
    const et=gExt(G);if(et.includes(0x116)||et.includes(0x253F2F8))return sk('geometri pintu punya data tambahan (skin/2dfx)')}
-  const WDi=aInv(W(d));let mnY=1e9,mxY=-1e9,mnZ=1e9,mxZ=-1e9,rear=null,low=null;const Q=[];
-  for(const a of kg){const G=D1.geos[a.g],M=aMul(WDi,W(a.f));for(const p of G.pos){const q=aApply(M,p);Q.push(q);mxY=Math.max(mxY,q[1]);mxZ=Math.max(mxZ,q[2]);if(q[1]<mnY){mnY=q[1];rear={p,f:a.f}}if(q[2]<mnZ){mnZ=q[2];low={p,f:a.f}}}}
-  const len=mxY-mnY,mode=opt.hinge||'auto',gull=opt.style==='gull',Hd=mxZ-mnZ;let dy=0,hx=0,hz=0;if(!gull&&(mode==='front'||(mode==='auto'&&mxY>0.15*len)))dy=mxY;
+  const WDi=aInv(W(d));let mnY=1e9,mxY=-1e9,mnZ=1e9,mxZ=-1e9,rear=null,low=null,front=null;const Q=[],PF=[];
+  for(const a of kg){const G=D1.geos[a.g],M=aMul(WDi,W(a.f));for(const p of G.pos){const q=aApply(M,p);Q.push(q);PF.push({p,f:a.f});mxY=Math.max(mxY,q[1]);mxZ=Math.max(mxZ,q[2]);if(q[1]>=mxY)front={p,f:a.f};if(q[1]<mnY){mnY=q[1];rear={p,f:a.f}}if(q[2]<mnZ){mnZ=q[2];low={p,f:a.f}}}}
+  let mid=null;{let cx=0,cy=0,cz=0;for(const q of Q){cx+=q[0];cy+=q[1];cz+=q[2]}cx/=Q.length;cy/=Q.length;cz/=Q.length;let bd=1e18;Q.forEach((q,i)=>{const dd=(q[0]-cx)**2+(q[1]-cy)**2+(q[2]-cz)**2;if(dd<bd){bd=dd;mid=PF[i]}})}
+  const len=mxY-mnY,mode=opt.hinge||'auto',gull=opt.style==='gull',slide=opt.style==='slide',isRs=opt.style==='rscis',Hd=mxZ-mnZ;let dy=0,hx=0,hz=0;if(!gull&&(mode==='front'||(mode==='auto'&&mxY>0.15*len)))dy=mxY;
+  if(isRs)dy=mnY;if(slide){dy=(mnY+mxY)/2;hx=-def.s*Math.max(0.3,Math.min(4,isFinite(+opt.rad)?+opt.rad:1.2))}
   if(gull){hz=mxZ;let ex=null;for(const q of Q)if(q[2]>=mxZ-0.12*Hd&&(ex===null||(def.s>0?q[0]>ex:q[0]<ex)))ex=q[0];hx=ex===null?0:ex}
-  const th=(opt.flip?-1:1)*def.s,Ry=gull?(opt.flip?[[1,0,0],[0,0,1],[0,-1,0]]:[[1,0,0],[0,0,-1],[0,1,0]]):(th>0?[[0,0,1],[0,1,0],[-1,0,0]]:[[0,0,-1],[0,1,0],[1,0,0]]);
-  const tl=opt.style==='tilt'?Math.max(0,Math.min(45,isFinite(+opt.tilt)?+opt.tilt:20))*Math.PI/180:0,gm=def.s*tl,Rzw=[[Math.cos(gm),-Math.sin(gm),0],[Math.sin(gm),Math.cos(gm),0],[0,0,1]];
+  const th=(opt.flip?-1:1)*def.s*(isRs?-1:1),Ry=gull?(opt.flip?[[1,0,0],[0,0,1],[0,-1,0]]:[[1,0,0],[0,0,-1],[0,1,0]]):(th>0?[[0,0,1],[0,1,0],[-1,0,0]]:[[0,0,-1],[0,1,0],[1,0,0]]);
+  const tl=(opt.style==='tilt'||isRs)?Math.max(0,Math.min(45,isFinite(+opt.tilt)?+opt.tilt:(isRs?15:20)))*Math.PI/180:0,gm=(isRs?-1:1)*def.s*tl,Rzw=[[Math.cos(gm),-Math.sin(gm),0],[Math.sin(gm),Math.cos(gm),0],[0,0,1]];
   let Rtot=m3mul(Rzw,Ry);
   if(opt.style==='swan'||opt.style==='bfly'){const sw=opt.style==='swan',b=Math.max(0,Math.min(sw?80:60,isFinite(+opt.tilt)?+opt.tilt:(sw?35:25)))*Math.PI/180*def.s*(opt.flip?-1:1),rk=sw?0:Math.max(0,Math.min(50,isFinite(+opt.rake)?+opt.rake:30))*Math.PI/180,cb=Math.cos(b),sb=Math.sin(b),cr=Math.cos(rk),sr=Math.sin(rk);
    Rtot=m3mul([[cb,0,sb],[0,1,0],[-sb,0,cb]],[[1,0,0],[0,cr,-sr],[0,sr,cr]])}
+  if(slide)Rtot=opt.flip?[[1,0,0],[0,-1,0],[0,0,-1]]:[[1,0,0],[0,1,0],[0,0,1]];
   const Lc={R:m3mul(m3inv(Rp),Rtot),t:m3v(LD.R,[hx,gull?0:dy,hz]).map((x,i)=>x+LD.t[i])},Lci=aInv(Lc);
   if(!isOrtho(Lc.R))return sk('rotasi hasil tidak ortonormal');
   const kid=new Map();for(const k of kids){const A=aMul(Lci,aMul(LD,aFrom(fr[k].m)));if(!isOrtho(A.R))return sk('frame pintu berskala');kid.set(k,A)}
   let nm=def.n,c=2;while(names.has(nm.toLowerCase())||nn.has(nm.toLowerCase()))nm=def.n+'_'+c++;nn.add(nm.toLowerCase());
-  const hinge=aApply(W(p0),Lc.t);conv.set(d,{Lc,LD,kid,kg,name:nm,p0,def,th,dy,len,rear,low,H:Hd,gull,hinge,tl,sw:(opt.style==='swan'||opt.style==='bfly')?opt.style:null});const Rw=m3mul(Rp,Lc.R);
+  const hinge=aApply(W(p0),Lc.t);conv.set(d,{Lc,LD,kid,kg,name:nm,p0,def,th,dy,len,rear,low,front,mid,H:Hd,gull,slide,isRs,hinge,tl,sw:(opt.style==='swan'||opt.style==='bfly')?opt.style:null});const Rw=m3mul(Rp,Lc.R);
   res.doors.push({dummy:f.name,newName:nm,side:def.s>0?'kiri':'kanan',dy,geos:kg.map(a=>a.g),hinge,axis:[Rw[0][2],Rw[1][2],Rw[2][2]],sgn:def.s>0?-1:1,tilt:tl*180/Math.PI,kids:kids.map(k=>fr[k].name)})});
  if(!conv.size||opt.dry)return res;
  // ---- 1) data titik geometri pintu dikompensasi (game memakai posisi dummy, matriks frame anak diabaikan) ----
@@ -463,9 +474,9 @@ function lamboRun(u8,opt){const res={bytes:u8,doors:[],skipped:[],error:null},dv
   if(!isIdent(aFrom(Dn.m).R)||Math.hypot(...Dn.m.slice(9))>1e-6)throw new Error('dummy pintu tidak identitas: '+fr[d].name);
   for(const k of c.kid.keys()){const Kn=D2.frames[map[k]];if(Kn.par!==j||!isIdent(aFrom(Kn.m).R)||Math.hypot(...Kn.m.slice(9))>1e-6)throw new Error('frame anak pintu bukan identitas: '+fr[k].name)}
   // simulasi game: putar dummy pada sumbu Z lokal; titik paling belakang pintu harus naik (turun bila arah dibalik)
-  const pt=c.gull?c.low:c.rear,L=Math.max(c.gull?c.H:c.len,0.3),al=(c.def.s>0?-0.9:0.9),Rz=[[Math.cos(al),-Math.sin(al),0],[Math.sin(al),Math.cos(al),0],[0,0,1]],vp=aApply(c.kid.get(pt.f),pt.p),Lw=aMul(W(c.p0),c.Lc),op=aApply(Lw,m3v(Rz,vp)),rs=aApply(Lw,vp),dz=op[2]-rs[2],dx=op[0]-rs[0];
-  if(!c.sw&&((c.gull||!opt.flip)?dz<0.05*L:dz>-0.05*L))throw new Error('uji arah angkat gagal pada '+fr[d].name);
-  if(c.gull){const out=c.def.s>0?dx<-0.01*L:dx>0.01*L;if(opt.flip?out:!out)throw new Error('uji arah buka dari samping gagal pada '+fr[d].name)}else if(c.sw){const good=dz>=0.03*L&&(c.def.s>0?dx<-0.05*L:dx>0.05*L);if(!opt.flip&&!good)throw new Error('uji arah buka (swan/butterfly) gagal pada '+fr[d].name)}else if(c.tl>0.03){if(c.def.s>0?dx>-0.01*L:dx<0.01*L)throw new Error('uji kemiringan keluar gagal pada '+fr[d].name)}else if(Math.abs(dx)>0.02*L)throw new Error('pintu bergeser ke samping pada '+fr[d].name)}
+  const pt=c.gull?c.low:c.isRs?c.front:c.slide?c.mid:c.rear,L=Math.max(c.gull?c.H:c.len,0.3),al=(c.def.s>0?-0.9:0.9),Rz=[[Math.cos(al),-Math.sin(al),0],[Math.sin(al),Math.cos(al),0],[0,0,1]],vp=aApply(c.kid.get(pt.f),pt.p),Lw=aMul(W(c.p0),c.Lc),op=aApply(Lw,m3v(Rz,vp)),rs=aApply(Lw,vp),dz=op[2]-rs[2],dx=op[0]-rs[0];
+  if(!c.sw&&!c.slide&&((c.gull||!opt.flip)?dz<0.05*L:dz>-0.05*L))throw new Error('uji arah angkat gagal pada '+fr[d].name);
+  if(c.slide){const dyv=op[1]-rs[1],out=c.def.s>0?dx<-0.02*L:dx>0.02*L;if(opt.flip?dyv<0.05*L:dyv>-0.05*L)throw new Error('uji geser ke belakang gagal pada '+fr[d].name);if(!out)throw new Error('uji geser (sisi luar) gagal pada '+fr[d].name)}else if(c.gull){const out=c.def.s>0?dx<-0.01*L:dx>0.01*L;if(opt.flip?out:!out)throw new Error('uji arah buka dari samping gagal pada '+fr[d].name)}else if(c.sw){const good=dz>=0.03*L&&(c.def.s>0?dx<-0.05*L:dx>0.05*L);if(!opt.flip&&!good)throw new Error('uji arah buka (swan/butterfly) gagal pada '+fr[d].name)}else if(c.tl>0.03){if(c.def.s>0?dx>-0.01*L:dx<0.01*L)throw new Error('uji kemiringan keluar gagal pada '+fr[d].name)}else if(Math.abs(dx)>0.02*L)throw new Error('pintu bergeser ke samping pada '+fr[d].name)}
  res.bytes=out;return res}
 // ---- Kap mesin (bonnet) & bagasi (boot) TERBALIK: engsel dipindah ke tepi seberang, arah putar dibalik (sumbu X lokal dummy dibalik 180 derajat) ----
 const PN={bonnet:{dm:'bonnet_dummy',n:'rv_bonnet',edge:'front',sg:1,pat:/^rv_bonnet(_\d+)?$/i},boot:{dm:'boot_dummy',n:'rv_boot',edge:'rear',sg:-1,pat:/^rv_boot(_\d+)?$/i}};
@@ -784,7 +795,7 @@ if(typeof module!=='undefined')module.exports={dffPanel,dffLambo,parseOBJ,parseM
 // ===================== ANTARMUKA + PRATINJAU WEBGL =====================
 if(typeof document!=='undefined'){(()=>{
 const $=id=>document.getElementById(id);let model=null,groups=[],imgs={},mtlInfo={},gl,prog,bufs=[],cam={y:-0.8,p:0.5,d:5,t:[0,0,0]},texCache={};
-const log=s=>$('log').textContent=s;let dffSrc=null,vnC=null;
+const log=s=>{$('log').textContent=s;stat(s)};let dffSrc=null,vnC=null;
 const opts=()=>({scale:+$('sc').value||1,swapYZ:$('yz').checked,rz:st.rz,flipV:$('fv').checked,frame:$('fn').value.replace(/[^\w]/g,'')||'model'});
 const st={rz:0};
 $('bOpen').onclick=()=>$('fIn').click();
@@ -819,11 +830,11 @@ function rebuild(){renderMats();fillUvSel();if(!model)return;ensureGL();if(!gl){
     N.push(x[0]/l,x[1]/l,x[2]/l);const uv=g.uvT?[g.uvT[ti*6+k*2],g.uvT[ti*6+k*2+1]]:(t[1]>=0&&t[1]<model.VT.length?model.VT[t[1]]:[0,0]);U.push(uv[0],o.flipV&&!dffSrc?1-uv[1]:uv[1])})}
   const mk=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b};
   bufs.push({p:mk(P),n:mk(N),t:mk(U),cnt:P.length/3,g})}
- bb=[mn,mx];draw();drawUV()}
+ bb=[mn,mx];draw();drawUV();hudUpdate()}
 function fit(){const[mn,mx]=bb;cam.t=mn.map((m,i)=>(m+mx[i])/2);cam.d=Math.max(.001,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]))*1.1;draw()}
 const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
 function draw(){if(!gl)return;const cv=$('cv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth*dpr|0,H=cv.clientHeight*dpr|0;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
- gl.viewport(0,0,W,H);gl.clearColor(.05,.06,.07,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.viewport(0,0,W,H);gl.clearColor(.02,.03,.07,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const e=[cam.t[0]+cam.d*Math.cos(cam.p)*Math.cos(cam.y),cam.t[1]+cam.d*Math.cos(cam.p)*Math.sin(cam.y),cam.t[2]+cam.d*Math.sin(cam.p)],t=cam.t;
  let f=[t[0]-e[0],t[1]-e[1],t[2]-e[2]];let l=Math.hypot(...f);f=f.map(v=>v/l);let s=[f[1]*1-f[2]*0,f[2]*0-f[0]*1,0];l=Math.hypot(...s)||1;s=s.map(v=>v/l);
  const u=[s[1]*f[2]-s[2]*f[1],s[2]*f[0]-s[0]*f[2],s[0]*f[1]-s[1]*f[0]],d=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -837,17 +848,31 @@ const cv=$('cv'),ptr=new Map();let pd=0;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);pd=0};
 cv.onpointerup=cv.onpointercancel=e=>ptr.delete(e.pointerId);
 cv.onpointermove=e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
- if(ptr.size==1){cam.y-=(e.clientX-o[0])*.01;cam.p=Math.max(-1.5,Math.min(1.5,cam.p+(e.clientY-o[1])*.01))}
+ if(ptr.size==1){const dx=e.clientX-o[0],dy=e.clientY-o[1];
+  if(navMode==='pan'){const cp=Math.cos(cam.p),f=[-cp*Math.cos(cam.y),-cp*Math.sin(cam.y),-Math.sin(cam.p)];let sx=f[1],sy=-f[0];const l=Math.hypot(sx,sy)||1;sx/=l;sy/=l;const u=[sy*f[2],-sx*f[2],sx*f[1]-sy*f[0]],k=cam.d*.0022;cam.t=[cam.t[0]-sx*dx*k+u[0]*dy*k,cam.t[1]-sy*dx*k+u[1]*dy*k,cam.t[2]+u[2]*dy*k]}
+  else if(navMode==='zoom'){cam.d*=Math.exp(dy*.008)}
+  else{cam.y-=dx*.01;cam.p=Math.max(-1.5,Math.min(1.5,cam.p+dy*.01))}}
  else{const other=[...ptr.entries()].find(k=>k[0]!=e.pointerId)[1],nd=Math.hypot(e.clientX-other[0],e.clientY-other[1]);if(pd)cam.d*=pd/nd;pd=nd}
  ptr.set(e.pointerId,[e.clientX,e.clientY]);draw()};
 cv.onwheel=e=>{e.preventDefault();cam.d*=e.deltaY>0?1.1:.9;draw()};
 ['sc','yz','fv'].forEach(id=>$(id).onchange=()=>{rebuild();});$('rz').onclick=()=>{st.rz=(st.rz+1)%4;rebuild()};$('fit').onclick=fit;window.onresize=draw;
 function toRGBA(im,max){const p2=n=>{let p=1;while(p*2<=Math.min(n,max))p*=2;return p},w=p2(im.width),h=p2(im.height),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);return{w,h,rgba:new Uint8Array(x.getImageData(0,0,w,h).data.buffer)}}
+async function capSave(files,zn0){const FS=Capacitor.Plugins.Filesystem,SH=Capacitor.Plugins.Share;
+ if(files.length>1)files=[{name:(zn0||'hasil')+'.zip',data:zipBlob(files)}];const uris=[];let docs=true;
+ for(const f of files){const buf=f.data instanceof Blob?new Uint8Array(await f.data.arrayBuffer()):f.data,name=f.name.replace(/[^\w.\-]/g,'_'),CH=3*1024*1024;let first=true;
+  for(let o=0;o<Math.max(buf.length,1);o+=CH){const part=buf.subarray(o,Math.min(buf.length,o+CH));let bin='';for(let i=0;i<part.length;i+=32768)bin+=String.fromCharCode.apply(null,part.subarray(i,i+32768));const b64=btoa(bin);
+   if(first){await FS.writeFile({path:name,data:b64,directory:'CACHE'});if(docs)try{await FS.writeFile({path:'GTA_SA_Studio/'+name,data:b64,directory:'DOCUMENTS',recursive:true})}catch(e){docs=false}first=false}
+   else{await FS.appendFile({path:name,data:b64,directory:'CACHE'});if(docs)try{await FS.appendFile({path:'GTA_SA_Studio/'+name,data:b64,directory:'DOCUMENTS'})}catch(e){docs=false}}
+   await new Promise(r=>setTimeout(r,0))}
+  uris.push((await FS.getUri({path:name,directory:'CACHE'})).uri)}
+ stat(docs?'Tersimpan di Documents/GTA_SA_Studio/ — juga bisa dibagikan lewat menu yang muncul':'Pilih tujuan penyimpanan di menu Bagikan');
+ try{await SH.share({title:'Hasil GTA SA Model Studio',files:uris,dialogTitle:'Simpan / bagikan hasil'})}catch(e){}return true}
 async function saveFiles(files,zn0){
+ if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem)return await capSave(files,zn0);
  if(window.claude){const dl=await window.claude.use('downloads');if(!dl)throw new Error('Penyimpanan tidak tersedia di tampilan ini. Buka link di Chrome.');
   const z=zipBlob(files);try{await dl.save({filename:zn0?zn0+'.zip':(files.length>1?files[0].name.replace(/\.[^.]+$/,''):files[0].name.replace(/\.[^.]+$/,''))+'.zip',data:z})}
   catch(e){throw new Error(e.code=='host_unavailable'?'App ini tidak bisa menyimpan file. Buka link di Chrome.':e.code=='declined'?'Penyimpanan dibatalkan':(e.message||e.code))}return true}
- if(files.length>1)files=[{name:(zn0||'rpf')+'.zip',data:zipBlob(files)}];for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data]));a.download=f.name;document.body.appendChild(a);a.click();a.remove()}return false}
+ if(files.length>1)files=[{name:(zn0||'rpf')+'.zip',data:zipBlob(files)}];for(const f of files){saveOut(f.name,new Blob([f.data]))}return false}
 function expD(){if(dffSrc)return expDff();const o=opts(),r=buildDFF(model,groups.map(g=>({...g,tex:g.tex?clean(g.tex):''})),o);return[r,o.frame+'.dff']}
 function expT(){const names=[...new Set(groups.filter(g=>g.on&&g.tex&&imgs[g.tex]).map(g=>g.tex))];if(!names.length)throw new Error('Tidak ada tekstur yang dipakai');
  return[buildTXD(names.map(n=>({name:n,...toRGBA(imgs[n],+$('mx').value)}))),opts().frame+'.txd']}
@@ -889,7 +914,7 @@ function loadDff(b,nm){const D=dffParse(b);if(!D.geos.length)throw new Error('DF
  if(!groups.length)throw new Error('Tidak ada geometri ber-UV di DFF ini');
  dffSrc={b,D,bases,name:nm};model={V,VT,VN:[],groups:gm,mtl:[],flip_v:false};
  $('fn').value=clean(nm,20);$('yz').checked=false;$('sc').value=1;st.rz=0;lbRefresh();rebuild();fit();
- log(`${nm}: ${D.geos.length} geometri, ${groups.length} material, ${V.length} vertex`+(skip.length?`\n${skip.length} geometri tanpa UV dilewati`:'')+'\nMode DFF aktif. Ketuk "Perbaiki UV otomatis" di bawah, lalu Simpan DFF.'+lbSummary())}
+ log(`${nm}: ${D.geos.length} geometri, ${groups.length} material, ${V.length} vertex`+(skip.length?`\n${skip.length} geometri tanpa UV dilewati`:'')+'\nMode DFF aktif. Buka tab UV / PINTU / KAP-BAGASI, lalu tab EKSPOR untuk menyimpan.'+lbSummary())}
 const applyUV=g=>{if(g.uvm==='tpl')return;g.uvT=g.uvm?uvCompute(model,g.name,g.uvm,!!dffSrc):null};
 function expDff0(){const edits=new Map();
  groups.forEach(g=>{if(!g.uvT)return;const G=dffSrc.D.geos[g.gi];let C=edits.get(g.gi);if(!C){C=G.tris.map(t=>t.v.map(i=>[G.uv[i][0],G.uv[i][1]]));edits.set(g.gi,C)}
@@ -957,13 +982,13 @@ function drawTpl(c,S,white){const x=c.getContext('2d');x.fillStyle=white?'#fff':
 async function savePng(name,u8){if(window.claude){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([u8],{type:'image/png'})});return}}catch(e){}}await saveFiles([{name,data:u8}],name.replace(/\.png$/,''))}
 // ---- pintu Lambo: UI ----
 let lbPlan=null,doorAng=0;
-const lbOpts=()=>({hinge:$('lbHinge').value,flip:$('lbFlip').checked,style:$('lbStyle').value,tilt:+$('lbTilt').value,rake:+$('lbRake').value});
+const lbOpts=()=>({hinge:$('lbHinge').value,flip:$('lbFlip').checked,style:$('lbStyle').value,tilt:+$('lbTilt').value,rake:+$('lbRake').value,rad:+$('lbRad').value});
 function lbRefresh(){lbRefresh0();pnRefresh('bonnet');pnRefresh('boot')}
 function lbRefresh0(){groups.forEach(g=>{g.door=null});lbPlan=null;if(!dffSrc){$('lbLog').textContent='Pintu Lambo hanya untuk file DFF.';return}
  lbPlan=dffLambo(dffSrc.b,{...lbOpts(),dry:true});
  if(lbPlan.error){$('lbLog').textContent='Tidak bisa memproses pintu: '+lbPlan.error+'\nFile tidak akan diubah.';return}
  lbPlan.doors.forEach(d=>groups.forEach(g=>{if(d.geos.includes(g.gi))g.door={hinge:d.hinge,axis:d.axis,sgn:d.sgn,kind:'door'}}));
- $('lbLog').textContent=(lbPlan.reverted&&lbPlan.reverted.length?`DFF ini sudah Lambo (${lbPlan.reverted.join(', ')}). Otomatis dikembalikan ke pintu standar dulu, lalu diubah ke model terpilih.\n`:'')+(lbOpts().style==='std'?'Mode: kembalikan ke pintu standar. Diterapkan saat Simpan DFF.':lbPlan.doors.length?`Model ${lbOpts().style==='tilt'?'2 (vertikal miring keluar '+lbOpts().tilt+'\u00B0)':lbOpts().style==='gull'?'3 (gullwing, engsel di tepi atas pintu)':lbOpts().style==='swan'?'4 (swan door, sumbu miring '+lbOpts().tilt+'\u00B0)':lbOpts().style==='bfly'?'5 (butterfly, sumbu miring '+lbOpts().tilt+'\u00B0, rake '+lbOpts().rake+'\u00B0)':'1 (gunting)'}. Terdeteksi ${lbPlan.doors.length} pintu: ${lbPlan.doors.map(d=>d.dummy+' ('+d.side+') \u2192 induk baru "'+d.newName+'"').join(', ')}.\nDiterapkan otomatis saat Simpan DFF. Geometri tidak dibelah (jumlah tetap).`:'Tidak ada pintu standar (door_lf/rf/lr/rr_dummy) yang perlu diubah.')+(lbPlan.skipped.length?'\nDilewati: '+lbPlan.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
+ $('lbLog').textContent=(lbPlan.reverted&&lbPlan.reverted.length?`DFF ini sudah Lambo (${lbPlan.reverted.join(', ')}). Otomatis dikembalikan ke pintu standar dulu, lalu diubah ke model terpilih.\n`:'')+(lbOpts().style==='std'?'Mode: kembalikan ke pintu standar. Diterapkan saat Simpan DFF.':lbPlan.doors.length?`Model ${lbOpts().style==='tilt'?'2 (vertikal miring keluar '+lbOpts().tilt+'\u00B0)':lbOpts().style==='gull'?'3 (gullwing, engsel di tepi atas pintu)':lbOpts().style==='swan'?'4 (swan door, sumbu miring '+lbOpts().tilt+'\u00B0)':lbOpts().style==='bfly'?'5 (butterfly, sumbu miring '+lbOpts().tilt+'\u00B0, rake '+lbOpts().rake+'\u00B0)':lbOpts().style==='slide'?'6 (geser ke belakang, radius '+lbOpts().rad+' m)':lbOpts().style==='rscis'?'7 (Lambo engsel belakang, miring '+lbOpts().tilt+'\u00B0)':'1 (gunting)'}. Terdeteksi ${lbPlan.doors.length} pintu: ${lbPlan.doors.map(d=>d.dummy+' ('+d.side+') \u2192 induk baru "'+d.newName+'"').join(', ')}.\nDiterapkan otomatis saat Simpan DFF. Geometri tidak dibelah (jumlah tetap).`:'Tidak ada pintu standar (door_lf/rf/lr/rr_dummy) yang perlu diubah.')+(lbPlan.skipped.length?'\nDilewati: '+lbPlan.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
 function lbSummary(){return lbPlan&&!lbPlan.error&&lbPlan.doors.length?`\nPintu Lambo: ${lbPlan.doors.length} pintu akan diubah otomatis saat Simpan DFF.`:''}
 function doorRot(dr){const al=dr.sgn*(dr.kind==='bonnet'?pnAng.bonnet:dr.kind==='boot'?pnAng.boot:doorAng)*Math.PI/180,c=Math.cos(al),s=Math.sin(al),h=dr.hinge,l=Math.hypot(...dr.axis)||1,a=dr.axis.map(x=>x/l);return p=>{const v=[p[0]-h[0],p[1]-h[1],p[2]-h[2]],d=a[0]*v[0]+a[1]*v[1]+a[2]*v[2],x=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];return[h[0]+v[0]*c+x[0]*s+a[0]*d*(1-c),h[1]+v[1]*c+x[1]*s+a[1]*d*(1-c),h[2]+v[2]*c+x[2]*s+a[2]*d*(1-c)]}}
 function rebuildDoors(){if(!gl||!model)return;const T=xf(opts());let any=false;
@@ -977,13 +1002,14 @@ var expDff=function(){const[r,n]=expDff0();let name=n;
   if(L.error)r.note+='\nPintu Lambo DILEWATI, file tidak diubah (gagal pemeriksaan: '+L.error+')';
   else if(L.doors.length||L.reverted.length){r.bytes=L.bytes;const std=lbOpts().style==='std';
    r.note+=(L.reverted.length?`\nPintu yang sudah Lambo dikembalikan ke standar dulu: ${L.reverted.join(', ')}.`:'')+(std?'\nPintu dalam bentuk STANDAR (Lambo dilepas).':`\nPintu Lambo: ${L.doors.length} pintu diubah (${L.doors.map(d=>d.dummy+' \u2192 induk '+d.newName).join(', ')}). Geometri tidak dibelah; frame induk ditambah dan titik pintu disesuaikan.`)+(L.skipped.length?'\nDilewati: '+L.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'');
-   const sf=std?'_standar':{tilt:'_lambo_miring',gull:'_lambo_gullwing',swan:'_lambo_swan',bfly:'_lambo_butterfly'}[lbOpts().style]||'_lambo';name=n.replace(/_uvfix\.dff$/,r.note.includes('Tidak ada perubahan UV')?sf+'.dff':'_uvfix'+sf+'.dff')}
+   const sf=std?'_standar':{tilt:'_lambo_miring',gull:'_lambo_gullwing',swan:'_lambo_swan',bfly:'_lambo_butterfly',slide:'_lambo_geser',rscis:'_lambo_engselbelakang'}[lbOpts().style]||'_lambo';name=n.replace(/_uvfix\.dff$/,r.note.includes('Tidak ada perubahan UV')?sf+'.dff':'_uvfix'+sf+'.dff')}
   else r.note+='\nPintu Lambo: tidak ada pintu yang perlu diubah'+(L.skipped.length?' ('+L.skipped.map(x=>x.name+': '+x.reason).join('; ')+')':'')}
  return[r,name]}
 $('lbOn').onchange=()=>{};$('lbHinge').onchange=$('lbFlip').onchange=$('lbStyle').onchange=()=>{lbRefresh();rebuildDoors()};
 $('lbTilt').oninput=()=>{$('lbTiltV').textContent=$('lbTilt').value;lbRefresh();rebuildDoors()};
+$('lbRad').oninput=()=>{$('lbRadV').textContent=$('lbRad').value;lbRefresh();rebuildDoors()};
 $('lbRake').oninput=()=>{$('lbRakeV').textContent=$('lbRake').value;lbRefresh();rebuildDoors()};
-{const _sc=$('lbStyle').onchange;$('lbStyle').onchange=()=>{const d={tilt:20,swan:35,bfly:25}[$('lbStyle').value];if(d!==undefined){$('lbTilt').value=d;$('lbTiltV').textContent=d}if($('lbStyle').value==='bfly'){$('lbRake').value=30;$('lbRakeV').textContent=30}_sc()}}
+{const _sc=$('lbStyle').onchange;$('lbStyle').onchange=()=>{const d={tilt:20,swan:35,bfly:25,rscis:15}[$('lbStyle').value];if(d!==undefined){$('lbTilt').value=d;$('lbTiltV').textContent=d}if($('lbStyle').value==='bfly'){$('lbRake').value=30;$('lbRakeV').textContent=30}_sc()}}
 $('doorAng').oninput=()=>{doorAng=+$('doorAng').value;rebuildDoors()};
 // ---- Unduh semua (bertahap, layar dijaga menyala) ----
 let allBusy=false,wl=null;
@@ -1033,6 +1059,14 @@ expDff=function(){const[r,n]=expDff1();let name=n,sfx='';
    r.note+=(P.reverted.length?`\n${nm}: dikembalikan ke standar dulu.`:'')+(std?`\n${nm}: dalam bentuk STANDAR.`:`\n${nm} TERBALIK: engsel di tepi ${k==='bonnet'?'depan':'belakang'}, induk ${P.panels[0].newName}. Geometri tidak dibelah.`)+(P.skipped.length?'\nDilewati: '+P.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
   else r.note+=`\n${nm} terbalik: tidak ada panel yang perlu diubah`+(P.skipped.length?' ('+P.skipped.map(x=>x.name+': '+x.reason).join('; ')+')':'')}
  if(sfx)name=name.replace(/\.dff$/,sfx+'.dff');return[r,name]};
+// ---- tampilan neon: tab, mode navigasi, HUD, status ----
+let navMode='orb';
+function stat(t){const e=$('stTxt');if(e)e.textContent=String(t).split('\n')[0].slice(0,160)}
+function hudUpdate(){const h=$('hud');if(!h||!model)return;let t=0;for(const T of model.groups.values())t+=T.length;h.textContent=`\u25B2 ${t.toLocaleString('id-ID')} segitiga  \u25C6 ${model.V.length.toLocaleString('id-ID')} titik  \u25A3 ${groups.length} material`}
+function setNav(m){navMode=m;for(const[k,v]of[['mZoom','zoom'],['mPan','pan'],['mOrb','orb']]){const e=$(k);if(e&&e.classList)e.classList.toggle('on',v===m)}}
+$('mZoom').onclick=()=>setNav('zoom');$('mPan').onclick=()=>setNav('pan');$('mOrb').onclick=()=>setNav('orb');$('mFit').onclick=()=>fit();
+if(typeof document.querySelectorAll==='function'){const tb=[...document.querySelectorAll('#tabs button')],pg=[...document.querySelectorAll('.page')];
+ tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.toggle('on',x===b));pg.forEach(p=>p.classList.toggle('on',p.dataset.page===b.dataset.tab));if(b.dataset.tab==='uv')drawUV();stat('Tab '+b.textContent)})}
 const uvl=s=>$('uvlog').textContent=s;
 $('tplClean').onchange=$('tplOuter').onchange=$('tplCtr').onchange=()=>{if(model)$('bTpl').click()};
 $('bTpl').onclick=()=>{uvl('Memproses\u2026 (model besar bisa beberapa detik)');setTimeout(()=>{try{uvl(buildTemplate())}catch(e){uvl('GAGAL: '+e.message)}},30)};
