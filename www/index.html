@@ -28,7 +28,7 @@ h3{margin:0 0 8px;font-size:12px;color:var(--c);font-weight:800;letter-spacing:.
 h3::before{content:"";width:3px;height:14px;background:linear-gradient(180deg,var(--c),var(--k));border-radius:2px;box-shadow:0 0 8px var(--c)}
 details.pn>summary{color:#ff7be9;font-weight:700;letter-spacing:.05em;cursor:pointer;outline:none}
 select{max-width:100%}.r label{max-width:100%;min-width:0}
-button,select,input[type=text],input[type=number]{font:inherit;color:var(--t);background:#070b1f;border:1px solid #2b3d86;border-radius:8px;padding:8px 11px;min-height:38px}
+button,select,input[type=text],input[type=number],input[type=password]{font:inherit;color:var(--t);background:#070b1f;border:1px solid #2b3d86;border-radius:8px;padding:8px 11px;min-height:38px}
 button{background:linear-gradient(180deg,#111b4a,#0a1130);font-weight:600;letter-spacing:.02em;transition:box-shadow .15s,border-color .15s}
 button:active{border-color:var(--c);box-shadow:0 0 14px #00f0ffaa}
 button.pri{background:linear-gradient(90deg,#00e5ff,#6d5cff 55%,#ff2bd6);color:#04060f;border:0;font-weight:800;box-shadow:0 0 14px #00e5ff66,0 0 24px #ff2bd633}
@@ -43,7 +43,15 @@ progress::-webkit-progress-bar{background:#0a1130;border-radius:6px}progress::-w
 #status{flex:none;display:flex;align-items:center;gap:8px;padding:5px 10px calc(5px + env(safe-area-inset-bottom));background:#050716;border-top:1px solid #00f0ff55;font:12px ui-monospace,Menlo,monospace;color:#8fe9ff;white-space:nowrap;overflow:hidden}
 #status .dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);animation:pl 1.6s infinite;flex:none}
 @keyframes pl{50%{opacity:.35}}
-#stTxt{overflow:hidden;text-overflow:ellipsis}
+#stTxt{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.soc{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;font-weight:700;font-size:12.5px;text-decoration:none;letter-spacing:.03em;color:#fff;border:1px solid transparent;min-height:36px}
+.soc.dc{background:linear-gradient(180deg,#5b6af3,#3d49c9);box-shadow:0 0 14px #5865f2aa;border-color:#8a94ff}
+.soc.yt{background:linear-gradient(180deg,#ff2a3f,#c4001a);box-shadow:0 0 14px #ff2a3faa;border-color:#ff7b88}
+.soc:active{filter:brightness(1.25)}
+#status .soc{padding:3px 8px;min-height:24px;font-size:11px;gap:5px;margin-left:auto}#status .soc+.soc{margin-left:0}#status .soc svg{width:14px;height:14px}
+.credit{text-align:center}.credit .logo{display:inline-flex;align-items:center;gap:10px;margin:2px 0 8px;font-weight:800;letter-spacing:.14em;color:var(--c);text-shadow:0 0 12px var(--c)}
+.credit .logo svg{filter:drop-shadow(0 0 8px #00f0ffaa)}.credit small{display:block;color:var(--m);margin-top:8px;font-size:11.5px}
+.credit .r{justify-content:center}
 @media (max-width:560px){#top{flex-wrap:wrap;padding-top:calc(env(safe-area-inset-top) + 4px)}.brand{flex:1 0 100%;flex-direction:row;align-items:baseline;gap:8px;border:0;padding:0 0 2px}#tabs{flex:1 0 100%}#tabs button{padding:6px 6px;font-size:11.5px;letter-spacing:.03em}}
 @media (orientation:landscape) and (min-width:640px){
  main{flex-direction:row}
@@ -51,10 +59,10 @@ progress::-webkit-progress-bar{background:#0a1130;border-radius:6px}progress::-w
  #view{order:2;flex:1;height:auto;border-bottom:0}
 }
 </style><script>
-/* Simpan/unduh file: di APK (Capacitor) lewat Filesystem+Share, di browser lewat <a download> */
+/* Android (Capacitor): simpan file via Filesystem+Share, buka tautan luar via Browser. Di browser biasa: perilaku normal. */
 window.saveOut=function(name,blob){
   var C=window.Capacitor,P=C&&C.Plugins;
-  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem){
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){
     var r=new FileReader();
     r.onload=function(){
       var b64=String(r.result).split(',')[1]||'';
@@ -67,15 +75,23 @@ window.saveOut=function(name,blob){
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
   document.body.appendChild(a);a.click();a.remove();
 };
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="http"]');if(!a)return;
+  var C=window.Capacitor,P=C&&C.Plugins;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Browser){e.preventDefault();P.Browser.open({url:a.href});}
+},true);
 </script>
 </head><body>
 <div id="app">
 <header id="top"><div class="brand"><span>GTA SA</span><b>MODEL STUDIO</b></div>
-<nav id="tabs"><button data-tab="file" class="on">FILE</button><button data-tab="door">PINTU</button><button data-tab="panel">KAP/BAGASI</button><button data-tab="uv">UV</button><button data-tab="tex">TEKSTUR</button><button data-tab="exp">EKSPOR</button></nav></header>
+<nav id="tabs"><button data-tab="file" class="on">FILE</button><button data-tab="door">PINTU</button><button data-tab="panel">KAP/BAGASI</button><button data-tab="uv">UV</button><button data-tab="tex">TEKSTUR</button><button data-tab="exp">EKSPOR</button><button data-tab="lock">KUNCI</button></nav></header>
 <main>
 <section id="view"><canvas id="cv"></canvas><div id="hud">Belum ada model — buka tab FILE</div><div id="navm"><button id="mZoom">ZOOM</button><button id="mPan">PAN</button><button id="mOrb" class="on">ORBIT</button><button id="mFit">⟲</button></div></section>
 <aside id="side">
 <div class="page on" data-page="file">
+<div class="pn credit"><h3>CREDIT</h3><div class="logo"><svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="url(#lg)" stroke-width="2.6" stroke-linejoin="round"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><path d="M24 4l17 9.5v21L24 44 7 34.5v-21z"/><path d="M13 29l4-9a3 3 0 0 1 2.7-1.8h8.6A3 3 0 0 1 31 20l4 9" /><circle cx="17.5" cy="31" r="2.4"/><circle cx="30.5" cy="31" r="2.4"/></svg><span>llyZ-r3n</span></div>
+<div class="r"><a class="soc dc" href="https://discord.gg/sK8fYHBtW" target="_blank" rel="noopener noreferrer" id="lnkDc"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .079.009c.12.1.246.198.373.293a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span>Discord</span></a><a class="soc yt" href="https://www.youtube.com/@llyZ-r3n" target="_blank" rel="noopener noreferrer" id="lnkYt"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg><span>YouTube</span></a></div>
+<small>GTA SA Model Studio — dibuat oleh llyZ-r3n. Gabung komunitas &amp; ikuti channel untuk update tool.</small></div>
 <div class="pn"><h3>1. IMPOR</h3>
 <div class="r"><button class="pri" id="bOpen">Pilih OBJ / DFF + MTL + gambar</button></div>
 <input id="fIn" type="file" multiple hidden>
@@ -92,10 +108,9 @@ window.saveOut=function(name,blob){
 <div class="page" data-page="door">
 <div class="pn"><h3>🚪 PINTU LAMBO (otomatis untuk semua DFF)</h3>
 <div class="r"><label><input type="checkbox" id="lbOn" checked> Ubah pintu jadi Lambo saat Simpan DFF</label></div>
-<div class="r"><label>Model <select id="lbStyle"><option value="std">Kembalikan ke pintu standar (tanpa Lambo)</option><option value="scissor" selected>Model 1: Lambo gunting (naik lurus)</option><option value="tilt">Model 2: Lambo vertikal miring keluar (seperti gambar)</option><option value="gull">Model 3: Gullwing (buka dari samping, naik ke atas)</option><option value="swan">Model 4: Swan door (naik sambil membuka keluar)</option><option value="bfly">Model 5: Butterfly door (engsel tiang A, naik ke atas-luar)</option><option value="slide">Model 6: Geser ke belakang (lengkung, perkiraan)</option><option value="rscis">Model 7: Lambo engsel belakang (depan pintu naik)</option></select></label></div>
-<div class="r"><label style="flex:1">Kemiringan sumbu (Model 2/4/5): <b id="lbTiltV">20</b>° <input type="range" id="lbTilt" min="0" max="40" value="20" style="width:100%"></label></div>
+<div class="r"><label>Model <select id="lbStyle"><option value="std">Kembalikan ke pintu standar (tanpa Lambo)</option><option value="scissor" selected>Model 1: Lambo gunting (naik lurus)</option><option value="tilt">Model 2: Lambo vertikal miring keluar (seperti gambar)</option><option value="gull">Model 3: Gullwing (buka dari samping, naik ke atas)</option><option value="swan">Model 4: Swan door (naik sambil membuka keluar)</option><option value="bfly">Model 5: Butterfly door (engsel tiang A, naik ke atas-luar)</option><option value="suicide">Model 6: Suicide door / pintu kopling (engsel belakang, buka ke depan)</option><option value="rscis">Model 7: Lambo engsel belakang (depan pintu naik)</option></select></label></div>
+<div class="r"><label style="flex:1">Kemiringan / angkat sumbu (Model 2/4/5/6/7): <b id="lbTiltV">20</b>° <input type="range" id="lbTilt" min="0" max="40" value="20" style="width:100%"></label></div>
 <div class="r"><label style="flex:1">Rake engsel tiang A (Model 5): <b id="lbRakeV">30</b>° <input type="range" id="lbRake" min="0" max="50" value="30" style="width:100%"></label></div>
-<div class="r"><label style="flex:1">Radius lengkung geser (Model 6): <b id="lbRadV">1.2</b> m <input type="range" id="lbRad" min="0.4" max="3" step="0.1" value="1.2" style="width:100%"></label></div>
 <div class="r"><label>Engsel <select id="lbHinge"><option value="auto" selected>Otomatis</option><option value="orig">Posisi dummy asli</option><option value="front">Tepi depan pintu</option></select></label><label><input type="checkbox" id="lbFlip"> Balik arah angkat</label></div>
 <div class="r"><label style="flex:1">Preview buka pintu <input type="range" id="doorAng" min="0" max="70" value="0" style="width:100%"></label></div>
 <div id="lbLog" style="font-size:13px;color:var(--m);white-space:pre-wrap">Pilih file DFF: pintu terdeteksi dan disiapkan otomatis.</div></div>
@@ -149,9 +164,19 @@ window.saveOut=function(name,blob){
 <div class="pn"><h3>3. EKSPOR (GTA San Andreas)</h3>
 <div class="r"><button class="pri" id="eD">Simpan DFF</button><button class="pri" id="eT">Simpan TXD</button><button class="pri" id="eB">Keduanya</button></div></div>
 </div>
+<div class="page" data-page="lock">
+<div class="pn"><h3>🔒 KUNCI / BUKA KUNCI DFF</h3>
+<div class="r"><label style="flex:1">Password <input id="lkPw" type="password" autocomplete="off" placeholder="minimal 4 karakter" style="width:100%"></label></div>
+<div class="r"><label style="flex:1">Ulangi password (saat mengunci) <input id="lkPw2" type="password" autocomplete="off" style="width:100%"></label></div>
+<div class="r"><label><input type="checkbox" id="lkAuto"> Kunci otomatis setiap DFF yang disimpan</label></div>
+<div class="r"><button class="pri" id="bLkCur" style="flex:1">🔒 Kunci hasil DFF saat ini</button></div>
+<div class="r"><button id="bLkFile">🔒 Kunci file lain…</button><button id="bUlk">🔓 Buka kunci &amp; muat</button><button id="bUlkSave">🔓 Buka kunci &amp; simpan</button></div>
+<input id="lkIn" type="file" hidden><input id="ulIn" type="file" hidden>
+<div id="lkLog" style="font-size:12.5px;color:var(--m);white-space:pre-wrap">File terkunci berekstensi .lock (AES-256-GCM). Tanpa password yang benar, isi DFF tidak bisa dibuka. Jangan lupa password: tidak ada cara memulihkannya.</div></div>
+</div>
 </aside>
 </main>
-<footer id="status"><span class="dot"></span><span id="stTxt">Siap. Buka tab FILE untuk memilih OBJ / DFF.</span></footer>
+<footer id="status"><span class="dot"></span><span id="stTxt">Siap. Buka tab FILE untuk memilih OBJ / DFF.</span><a class="soc dc" href="https://discord.gg/sK8fYHBtW" target="_blank" rel="noopener noreferrer" title="Discord"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .079.009c.12.1.246.198.373.293a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></a><a class="soc yt" href="https://www.youtube.com/@llyZ-r3n" target="_blank" rel="noopener noreferrer" title="YouTube"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></a></footer>
 </div>
 <script>
 // ===================== INTI KONVERSI (diuji di Node) =====================
@@ -340,7 +365,7 @@ function dffLambo(u8,opt){opt=opt||{};const R0={bytes:u8,doors:[],skipped:[],err
   const r=lamboRun(base,opt);r.reverted=R0.reverted;r.skipped=[...rv.skipped,...r.skipped];return r}
  catch(e){R0.error=e.message;R0.bytes=u8;R0.reverted=[];return R0}}
 // Kembalikan pintu yang sudah Lambo (hasil tool ini, termasuk versi lama) ke struktur standar SA: hapus dummy induk d_xx, anak identitas, titik pintu dikembalikan.
-const LB_CFG={dm:n=>!!LB_DOORS[n.toLowerCase()],pat:/^d_(lf|rf|lr|rr)(_\d+)?$/i,hinge:(Lc,mn,mx,pts,nm)=>{const R=Lc.R,left=/^door_l/i.test(nm||''),cx=(mn[0]+mx[0])/2;if(Math.abs(R[1][2])>0.9)return[cx,Lc.t[1],mn[2]+0.32*(mx[2]-mn[2])];if(Math.abs(R[2][2])>0.9&&Math.abs(Lc.t[0]-cx)>0.25)return[cx,mx[1],Lc.t[2]];if(Math.abs(R[0][2])>0.9&&(left?R[0][2]<0:R[0][2]>0))return[Lc.t[0],mx[1],Lc.t[2]];return Lc.t.slice()}};
+const LB_CFG={dm:n=>!!LB_DOORS[n.toLowerCase()],pat:/^d_(lf|rf|lr|rr)(_\d+)?$/i,hinge:(Lc,mn,mx,pts,nm)=>{const R=Lc.R,left=/^door_l/i.test(nm||''),cx=(mn[0]+mx[0])/2;if(Math.abs(R[1][2])>0.9)return[cx,Lc.t[1],mn[2]+0.32*(mx[2]-mn[2])];if(Math.abs(R[2][2])>0.9)return[Lc.t[0],mx[1],Lc.t[2]];if(Math.abs(R[0][2])>0.9&&(left?R[0][2]<0:R[0][2]>0))return[Lc.t[0],mx[1],Lc.t[2]];return Lc.t.slice()}};
 function lamboRevert(u8,cfg){cfg=cfg||LB_CFG;const out={bytes:u8,names:[],skipped:[]};
  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),u32=o=>dv.getUint32(o,true);
  const top=rwKids(u8,0,u8.length).find(h=>h.t===0x10);if(!top)return out;
@@ -420,20 +445,20 @@ function lamboRun(u8,opt){const res={bytes:u8,doors:[],skipped:[],error:null},dv
   const WDi=aInv(W(d));let mnY=1e9,mxY=-1e9,mnZ=1e9,mxZ=-1e9,rear=null,low=null,front=null;const Q=[],PF=[];
   for(const a of kg){const G=D1.geos[a.g],M=aMul(WDi,W(a.f));for(const p of G.pos){const q=aApply(M,p);Q.push(q);PF.push({p,f:a.f});mxY=Math.max(mxY,q[1]);mxZ=Math.max(mxZ,q[2]);if(q[1]>=mxY)front={p,f:a.f};if(q[1]<mnY){mnY=q[1];rear={p,f:a.f}}if(q[2]<mnZ){mnZ=q[2];low={p,f:a.f}}}}
   let mid=null;{let cx=0,cy=0,cz=0;for(const q of Q){cx+=q[0];cy+=q[1];cz+=q[2]}cx/=Q.length;cy/=Q.length;cz/=Q.length;let bd=1e18;Q.forEach((q,i)=>{const dd=(q[0]-cx)**2+(q[1]-cy)**2+(q[2]-cz)**2;if(dd<bd){bd=dd;mid=PF[i]}})}
-  const len=mxY-mnY,mode=opt.hinge||'auto',gull=opt.style==='gull',slide=opt.style==='slide',isRs=opt.style==='rscis',Hd=mxZ-mnZ;let dy=0,hx=0,hz=0;if(!gull&&(mode==='front'||(mode==='auto'&&mxY>0.15*len)))dy=mxY;
-  if(isRs)dy=mnY;if(slide){dy=(mnY+mxY)/2;hx=-def.s*Math.max(0.3,Math.min(4,isFinite(+opt.rad)?+opt.rad:1.2))}
+  const len=mxY-mnY,mode=opt.hinge||'auto',gull=opt.style==='gull',sui=opt.style==='suicide',isRs=opt.style==='rscis',Hd=mxZ-mnZ;let dy=0,hx=0,hz=0;if(!gull&&(mode==='front'||(mode==='auto'&&mxY>0.15*len)))dy=mxY;
+  if(isRs||sui)dy=mnY;
   if(gull){hz=mxZ;let ex=null;for(const q of Q)if(q[2]>=mxZ-0.12*Hd&&(ex===null||(def.s>0?q[0]>ex:q[0]<ex)))ex=q[0];hx=ex===null?0:ex}
   const th=(opt.flip?-1:1)*def.s*(isRs?-1:1),Ry=gull?(opt.flip?[[1,0,0],[0,0,1],[0,-1,0]]:[[1,0,0],[0,0,-1],[0,1,0]]):(th>0?[[0,0,1],[0,1,0],[-1,0,0]]:[[0,0,-1],[0,1,0],[1,0,0]]);
   const tl=(opt.style==='tilt'||isRs)?Math.max(0,Math.min(45,isFinite(+opt.tilt)?+opt.tilt:(isRs?15:20)))*Math.PI/180:0,gm=(isRs?-1:1)*def.s*tl,Rzw=[[Math.cos(gm),-Math.sin(gm),0],[Math.sin(gm),Math.cos(gm),0],[0,0,1]];
   let Rtot=m3mul(Rzw,Ry);
   if(opt.style==='swan'||opt.style==='bfly'){const sw=opt.style==='swan',b=Math.max(0,Math.min(sw?80:60,isFinite(+opt.tilt)?+opt.tilt:(sw?35:25)))*Math.PI/180*def.s*(opt.flip?-1:1),rk=sw?0:Math.max(0,Math.min(50,isFinite(+opt.rake)?+opt.rake:30))*Math.PI/180,cb=Math.cos(b),sb=Math.sin(b),cr=Math.cos(rk),sr=Math.sin(rk);
    Rtot=m3mul([[cb,0,sb],[0,1,0],[-sb,0,cb]],[[1,0,0],[0,cr,-sr],[0,sr,cr]])}
-  if(slide)Rtot=opt.flip?[[1,0,0],[0,-1,0],[0,0,-1]]:[[1,0,0],[0,1,0],[0,0,1]];
+  if(sui){const b=Math.max(0,Math.min(45,isFinite(+opt.tilt)?+opt.tilt:0))*Math.PI/180*def.s*(opt.flip?-1:1),cb=Math.cos(b),sb=Math.sin(b);Rtot=m3mul([[cb,0,sb],[0,1,0],[-sb,0,cb]],opt.flip?[[1,0,0],[0,1,0],[0,0,1]]:[[1,0,0],[0,-1,0],[0,0,-1]])}
   const Lc={R:m3mul(m3inv(Rp),Rtot),t:m3v(LD.R,[hx,gull?0:dy,hz]).map((x,i)=>x+LD.t[i])},Lci=aInv(Lc);
   if(!isOrtho(Lc.R))return sk('rotasi hasil tidak ortonormal');
   const kid=new Map();for(const k of kids){const A=aMul(Lci,aMul(LD,aFrom(fr[k].m)));if(!isOrtho(A.R))return sk('frame pintu berskala');kid.set(k,A)}
   let nm=def.n,c=2;while(names.has(nm.toLowerCase())||nn.has(nm.toLowerCase()))nm=def.n+'_'+c++;nn.add(nm.toLowerCase());
-  const hinge=aApply(W(p0),Lc.t);conv.set(d,{Lc,LD,kid,kg,name:nm,p0,def,th,dy,len,rear,low,front,mid,H:Hd,gull,slide,isRs,hinge,tl,sw:(opt.style==='swan'||opt.style==='bfly')?opt.style:null});const Rw=m3mul(Rp,Lc.R);
+  const hinge=aApply(W(p0),Lc.t);conv.set(d,{Lc,LD,kid,kg,name:nm,p0,def,th,dy,len,rear,low,front,mid,H:Hd,gull,sui,isRs,hinge,tl,sw:(opt.style==='swan'||opt.style==='bfly')?opt.style:null});const Rw=m3mul(Rp,Lc.R);
   res.doors.push({dummy:f.name,newName:nm,side:def.s>0?'kiri':'kanan',dy,geos:kg.map(a=>a.g),hinge,axis:[Rw[0][2],Rw[1][2],Rw[2][2]],sgn:def.s>0?-1:1,tilt:tl*180/Math.PI,kids:kids.map(k=>fr[k].name)})});
  if(!conv.size||opt.dry)return res;
  // ---- 1) data titik geometri pintu dikompensasi (game memakai posisi dummy, matriks frame anak diabaikan) ----
@@ -474,9 +499,9 @@ function lamboRun(u8,opt){const res={bytes:u8,doors:[],skipped:[],error:null},dv
   if(!isIdent(aFrom(Dn.m).R)||Math.hypot(...Dn.m.slice(9))>1e-6)throw new Error('dummy pintu tidak identitas: '+fr[d].name);
   for(const k of c.kid.keys()){const Kn=D2.frames[map[k]];if(Kn.par!==j||!isIdent(aFrom(Kn.m).R)||Math.hypot(...Kn.m.slice(9))>1e-6)throw new Error('frame anak pintu bukan identitas: '+fr[k].name)}
   // simulasi game: putar dummy pada sumbu Z lokal; titik paling belakang pintu harus naik (turun bila arah dibalik)
-  const pt=c.gull?c.low:c.isRs?c.front:c.slide?c.mid:c.rear,L=Math.max(c.gull?c.H:c.len,0.3),al=(c.def.s>0?-0.9:0.9),Rz=[[Math.cos(al),-Math.sin(al),0],[Math.sin(al),Math.cos(al),0],[0,0,1]],vp=aApply(c.kid.get(pt.f),pt.p),Lw=aMul(W(c.p0),c.Lc),op=aApply(Lw,m3v(Rz,vp)),rs=aApply(Lw,vp),dz=op[2]-rs[2],dx=op[0]-rs[0];
-  if(!c.sw&&!c.slide&&((c.gull||!opt.flip)?dz<0.05*L:dz>-0.05*L))throw new Error('uji arah angkat gagal pada '+fr[d].name);
-  if(c.slide){const dyv=op[1]-rs[1],out=c.def.s>0?dx<-0.02*L:dx>0.02*L;if(opt.flip?dyv<0.05*L:dyv>-0.05*L)throw new Error('uji geser ke belakang gagal pada '+fr[d].name);if(!out)throw new Error('uji geser (sisi luar) gagal pada '+fr[d].name)}else if(c.gull){const out=c.def.s>0?dx<-0.01*L:dx>0.01*L;if(opt.flip?out:!out)throw new Error('uji arah buka dari samping gagal pada '+fr[d].name)}else if(c.sw){const good=dz>=0.03*L&&(c.def.s>0?dx<-0.05*L:dx>0.05*L);if(!opt.flip&&!good)throw new Error('uji arah buka (swan/butterfly) gagal pada '+fr[d].name)}else if(c.tl>0.03){if(c.def.s>0?dx>-0.01*L:dx<0.01*L)throw new Error('uji kemiringan keluar gagal pada '+fr[d].name)}else if(Math.abs(dx)>0.02*L)throw new Error('pintu bergeser ke samping pada '+fr[d].name)}
+  const pt=c.gull?c.low:(c.isRs||c.sui)?c.front:c.rear,L=Math.max(c.gull?c.H:c.len,0.3),al=(c.def.s>0?-1:1)*0.9,Rz=[[Math.cos(al),-Math.sin(al),0],[Math.sin(al),Math.cos(al),0],[0,0,1]],vp=aApply(c.kid.get(pt.f),pt.p),Lw=aMul(W(c.p0),c.Lc),op=aApply(Lw,m3v(Rz,vp)),rs=aApply(Lw,vp),dz=op[2]-rs[2],dx=op[0]-rs[0];
+  if(!c.sw&&!c.sui&&((c.gull||!opt.flip)?dz<0.05*L:dz>-0.05*L))throw new Error('uji arah angkat gagal pada '+fr[d].name);
+  if(c.sui){const out=c.def.s>0?dx<-0.05*L:dx>0.05*L;if(!opt.flip&&!out)throw new Error('uji buka dari belakang gagal pada '+fr[d].name);if(c.tl>0.03||opt.tilt>0.5){/* angkat opsional: tidak wajib diuji */}}else if(c.gull){const out=c.def.s>0?dx<-0.01*L:dx>0.01*L;if(opt.flip?out:!out)throw new Error('uji arah buka dari samping gagal pada '+fr[d].name)}else if(c.sw){const good=dz>=0.03*L&&(c.def.s>0?dx<-0.05*L:dx>0.05*L);if(!opt.flip&&!good)throw new Error('uji arah buka (swan/butterfly) gagal pada '+fr[d].name)}else if(c.tl>0.03){if(c.def.s>0?dx>-0.01*L:dx<0.01*L)throw new Error('uji kemiringan keluar gagal pada '+fr[d].name)}else if(Math.abs(dx)>0.02*L)throw new Error('pintu bergeser ke samping pada '+fr[d].name)}
  res.bytes=out;return res}
 // ---- Kap mesin (bonnet) & bagasi (boot) TERBALIK: engsel dipindah ke tepi seberang, arah putar dibalik (sumbu X lokal dummy dibalik 180 derajat) ----
 const PN={bonnet:{dm:'bonnet_dummy',n:'rv_bonnet',edge:'front',sg:1,pat:/^rv_bonnet(_\d+)?$/i},boot:{dm:'boot_dummy',n:'rv_boot',edge:'rear',sg:-1,pat:/^rv_boot(_\d+)?$/i}};
@@ -791,7 +816,19 @@ function zipBlob(files){const parts=[],cd=new B();let off=0;files.forEach(f=>{co
  h.u32(0x04034b50);h.u16(20);h.u16(0);h.u16(0);h.u16(0);h.u16(0x21);h.u32(c);h.u32(n);h.u32(n);h.u16(nm.length);h.u16(0);h.raw(nm);const hb=h.get();parts.push(hb,f.data);
  cd.u32(0x02014b50);cd.u16(20);cd.u16(20);cd.u16(0);cd.u16(0);cd.u16(0);cd.u16(0x21);cd.u32(c);cd.u32(n);cd.u32(n);cd.u16(nm.length);cd.u16(0);cd.u16(0);cd.u16(0);cd.u16(0);cd.u32(0);cd.u32(off);cd.raw(nm);off+=hb.length+n});
  const cb=cd.get(),e=new B();e.u32(0x06054b50);e.u16(0);e.u16(0);e.u16(files.length);e.u16(files.length);e.u32(cb.length);e.u32(off);e.u16(0);parts.push(cb,e.get());return new Blob(parts)}
-if(typeof module!=='undefined')module.exports={dffPanel,dffLambo,parseOBJ,parseMTL,buildDFF,buildTXD,clean,zip,zipBlob,rpfList,ytdToTextures,inflateJS,uvDiag,uvPlan,uvCompute,smartUV,dffParse,dffWrite,tplPrep,tplApply,tplView,tplClassify,TPL_RE};
+// ---- Kunci / buka kunci file (AES-256-GCM, kunci dari password lewat PBKDF2-SHA256) ----
+const LK_MAGIC=[0x47,0x53,0x4C,0x4B,0x01];
+const lkCrypto=()=>typeof crypto!=='undefined'&&crypto.subtle?crypto:require('crypto').webcrypto;
+function lkIsLocked(u8){return u8.length>53&&LK_MAGIC.every((b,i)=>u8[i]===b)}
+async function lkKey(pw,salt,it){const c=lkCrypto(),km=await c.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return c.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lkLock(u8,name,pw){if(!pw||pw.length<4)throw new Error('Password minimal 4 karakter');const c=lkCrypto(),salt=c.getRandomValues(new Uint8Array(16)),iv=c.getRandomValues(new Uint8Array(12)),it=200000,key=await lkKey(pw,salt,it),
+ nm=new TextEncoder().encode(String(name||'file.dff')),plain=new Uint8Array(2+nm.length+u8.length);plain[0]=nm.length>>8;plain[1]=nm.length&255;plain.set(nm,2);plain.set(u8,2+nm.length);
+ const h=new B();h.raw(Uint8Array.from(LK_MAGIC));h.raw(salt);h.raw(iv);h.u32(it);const head=h.get(),ct=new Uint8Array(await c.subtle.encrypt({name:'AES-GCM',iv,additionalData:head},key,plain));return cat(head,ct)}
+async function lkUnlock(u8,pw){if(!lkIsLocked(u8))throw new Error('Bukan file terkunci dari tool ini');const c=lkCrypto(),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),salt=u8.slice(5,21),iv=u8.slice(21,33),it=dv.getUint32(33,true);
+ if(it<1000||it>5e6)throw new Error('Header file terkunci rusak');const key=await lkKey(pw||'',salt,it);let plain;
+ try{plain=new Uint8Array(await c.subtle.decrypt({name:'AES-GCM',iv,additionalData:u8.slice(0,37)},key,u8.slice(37)))}catch(e){throw new Error('Password salah atau file rusak')}
+ const nl=(plain[0]<<8)|plain[1];return{name:new TextDecoder().decode(plain.subarray(2,2+nl)),data:plain.slice(2+nl)}}
+if(typeof module!=='undefined')module.exports={lkLock,lkUnlock,lkIsLocked,dffPanel,dffLambo,parseOBJ,parseMTL,buildDFF,buildTXD,clean,zip,zipBlob,rpfList,ytdToTextures,inflateJS,uvDiag,uvPlan,uvCompute,smartUV,dffParse,dffWrite,tplPrep,tplApply,tplView,tplClassify,TPL_RE};
 // ===================== ANTARMUKA + PRATINJAU WEBGL =====================
 if(typeof document!=='undefined'){(()=>{
 const $=id=>document.getElementById(id);let model=null,groups=[],imgs={},mtlInfo={},gl,prog,bufs=[],cam={y:-0.8,p:0.5,d:5,t:[0,0,0]},texCache={};
@@ -802,6 +839,7 @@ $('bOpen').onclick=()=>$('fIn').click();
 $('fIn').onchange=async e=>{try{let objT=null,objN='',dffB=null,dffN='';imgs={};mtlInfo={};texCache={};
  for(const f of e.target.files){const n=f.name.toLowerCase();
   if(n.endsWith('.obj')){objT=await f.text();objN=f.name}else if(n.endsWith('.mtl'))parseMTL(await f.text(),mtlInfo);else if(n.endsWith('.dff')){dffB=new Uint8Array(await f.arrayBuffer());dffN=f.name}
+  else if(n.endsWith('.lock')){const u=new Uint8Array(await f.arrayBuffer());if(!lkIsLocked(u))throw new Error('Bukan file terkunci dari tool ini');if(!lkpw())throw new Error('File terkunci. Isi password di tab KUNCI, lalu pilih file lagi.');const d=await lkUnlock(u,lkpw());if(!/\.dff$/i.test(d.name))throw new Error('Isi file terkunci bukan DFF: '+d.name);dffB=d.data;dffN=d.name}
   else if(f.type.startsWith('image/')||/\.(png|jpe?g|webp|bmp|gif)$/.test(n)){const im=new Image();im.src=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(f)});await im.decode();imgs[clean(f.name)]=im}}
  if(dffB){loadDff(dffB,dffN);return}if(!objT)throw new Error('Pilih file .obj atau .dff');dffSrc=null;
  model=parseOBJ(objT);groups=[...model.groups.keys()].map(name=>{const m=mtlInfo[name]||{kd:[1,1,1],tex:null,d:1},tn=m.tex?clean(m.tex):'';
@@ -868,6 +906,7 @@ async function capSave(files,zn0){const FS=Capacitor.Plugins.Filesystem,SH=Capac
  stat(docs?'Tersimpan di Documents/GTA_SA_Studio/ — juga bisa dibagikan lewat menu yang muncul':'Pilih tujuan penyimpanan di menu Bagikan');
  try{await SH.share({title:'Hasil GTA SA Model Studio',files:uris,dialogTitle:'Simpan / bagikan hasil'})}catch(e){}return true}
 async function saveFiles(files,zn0){
+ files=await lkMaybe(files);
  if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem)return await capSave(files,zn0);
  if(window.claude){const dl=await window.claude.use('downloads');if(!dl)throw new Error('Penyimpanan tidak tersedia di tampilan ini. Buka link di Chrome.');
   const z=zipBlob(files);try{await dl.save({filename:zn0?zn0+'.zip':(files.length>1?files[0].name.replace(/\.[^.]+$/,''):files[0].name.replace(/\.[^.]+$/,''))+'.zip',data:z})}
@@ -982,13 +1021,13 @@ function drawTpl(c,S,white){const x=c.getContext('2d');x.fillStyle=white?'#fff':
 async function savePng(name,u8){if(window.claude){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([u8],{type:'image/png'})});return}}catch(e){}}await saveFiles([{name,data:u8}],name.replace(/\.png$/,''))}
 // ---- pintu Lambo: UI ----
 let lbPlan=null,doorAng=0;
-const lbOpts=()=>({hinge:$('lbHinge').value,flip:$('lbFlip').checked,style:$('lbStyle').value,tilt:+$('lbTilt').value,rake:+$('lbRake').value,rad:+$('lbRad').value});
+const lbOpts=()=>({hinge:$('lbHinge').value,flip:$('lbFlip').checked,style:$('lbStyle').value,tilt:+$('lbTilt').value,rake:+$('lbRake').value,});
 function lbRefresh(){lbRefresh0();pnRefresh('bonnet');pnRefresh('boot')}
 function lbRefresh0(){groups.forEach(g=>{g.door=null});lbPlan=null;if(!dffSrc){$('lbLog').textContent='Pintu Lambo hanya untuk file DFF.';return}
  lbPlan=dffLambo(dffSrc.b,{...lbOpts(),dry:true});
  if(lbPlan.error){$('lbLog').textContent='Tidak bisa memproses pintu: '+lbPlan.error+'\nFile tidak akan diubah.';return}
  lbPlan.doors.forEach(d=>groups.forEach(g=>{if(d.geos.includes(g.gi))g.door={hinge:d.hinge,axis:d.axis,sgn:d.sgn,kind:'door'}}));
- $('lbLog').textContent=(lbPlan.reverted&&lbPlan.reverted.length?`DFF ini sudah Lambo (${lbPlan.reverted.join(', ')}). Otomatis dikembalikan ke pintu standar dulu, lalu diubah ke model terpilih.\n`:'')+(lbOpts().style==='std'?'Mode: kembalikan ke pintu standar. Diterapkan saat Simpan DFF.':lbPlan.doors.length?`Model ${lbOpts().style==='tilt'?'2 (vertikal miring keluar '+lbOpts().tilt+'\u00B0)':lbOpts().style==='gull'?'3 (gullwing, engsel di tepi atas pintu)':lbOpts().style==='swan'?'4 (swan door, sumbu miring '+lbOpts().tilt+'\u00B0)':lbOpts().style==='bfly'?'5 (butterfly, sumbu miring '+lbOpts().tilt+'\u00B0, rake '+lbOpts().rake+'\u00B0)':lbOpts().style==='slide'?'6 (geser ke belakang, radius '+lbOpts().rad+' m)':lbOpts().style==='rscis'?'7 (Lambo engsel belakang, miring '+lbOpts().tilt+'\u00B0)':'1 (gunting)'}. Terdeteksi ${lbPlan.doors.length} pintu: ${lbPlan.doors.map(d=>d.dummy+' ('+d.side+') \u2192 induk baru "'+d.newName+'"').join(', ')}.\nDiterapkan otomatis saat Simpan DFF. Geometri tidak dibelah (jumlah tetap).`:'Tidak ada pintu standar (door_lf/rf/lr/rr_dummy) yang perlu diubah.')+(lbPlan.skipped.length?'\nDilewati: '+lbPlan.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
+ $('lbLog').textContent=(lbPlan.reverted&&lbPlan.reverted.length?`DFF ini sudah Lambo (${lbPlan.reverted.join(', ')}). Otomatis dikembalikan ke pintu standar dulu, lalu diubah ke model terpilih.\n`:'')+(lbOpts().style==='std'?'Mode: kembalikan ke pintu standar. Diterapkan saat Simpan DFF.':lbPlan.doors.length?`Model ${lbOpts().style==='tilt'?'2 (vertikal miring keluar '+lbOpts().tilt+'\u00B0)':lbOpts().style==='gull'?'3 (gullwing, engsel di tepi atas pintu)':lbOpts().style==='swan'?'4 (swan door, sumbu miring '+lbOpts().tilt+'\u00B0)':lbOpts().style==='bfly'?'5 (butterfly, sumbu miring '+lbOpts().tilt+'\u00B0, rake '+lbOpts().rake+'\u00B0)':lbOpts().style==='suicide'?'6 (suicide door, engsel di tepi belakang'+(lbOpts().tilt>0?', angkat '+lbOpts().tilt+'\u00B0':'')+')':lbOpts().style==='rscis'?'7 (Lambo engsel belakang, miring '+lbOpts().tilt+'\u00B0)':'1 (gunting)'}. Terdeteksi ${lbPlan.doors.length} pintu: ${lbPlan.doors.map(d=>d.dummy+' ('+d.side+') \u2192 induk baru "'+d.newName+'"').join(', ')}.\nDiterapkan otomatis saat Simpan DFF. Geometri tidak dibelah (jumlah tetap).`:'Tidak ada pintu standar (door_lf/rf/lr/rr_dummy) yang perlu diubah.')+(lbPlan.skipped.length?'\nDilewati: '+lbPlan.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'')}
 function lbSummary(){return lbPlan&&!lbPlan.error&&lbPlan.doors.length?`\nPintu Lambo: ${lbPlan.doors.length} pintu akan diubah otomatis saat Simpan DFF.`:''}
 function doorRot(dr){const al=dr.sgn*(dr.kind==='bonnet'?pnAng.bonnet:dr.kind==='boot'?pnAng.boot:doorAng)*Math.PI/180,c=Math.cos(al),s=Math.sin(al),h=dr.hinge,l=Math.hypot(...dr.axis)||1,a=dr.axis.map(x=>x/l);return p=>{const v=[p[0]-h[0],p[1]-h[1],p[2]-h[2]],d=a[0]*v[0]+a[1]*v[1]+a[2]*v[2],x=[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];return[h[0]+v[0]*c+x[0]*s+a[0]*d*(1-c),h[1]+v[1]*c+x[1]*s+a[1]*d*(1-c),h[2]+v[2]*c+x[2]*s+a[2]*d*(1-c)]}}
 function rebuildDoors(){if(!gl||!model)return;const T=xf(opts());let any=false;
@@ -1002,14 +1041,13 @@ var expDff=function(){const[r,n]=expDff0();let name=n;
   if(L.error)r.note+='\nPintu Lambo DILEWATI, file tidak diubah (gagal pemeriksaan: '+L.error+')';
   else if(L.doors.length||L.reverted.length){r.bytes=L.bytes;const std=lbOpts().style==='std';
    r.note+=(L.reverted.length?`\nPintu yang sudah Lambo dikembalikan ke standar dulu: ${L.reverted.join(', ')}.`:'')+(std?'\nPintu dalam bentuk STANDAR (Lambo dilepas).':`\nPintu Lambo: ${L.doors.length} pintu diubah (${L.doors.map(d=>d.dummy+' \u2192 induk '+d.newName).join(', ')}). Geometri tidak dibelah; frame induk ditambah dan titik pintu disesuaikan.`)+(L.skipped.length?'\nDilewati: '+L.skipped.map(x=>x.name+' ('+x.reason+')').join('; '):'');
-   const sf=std?'_standar':{tilt:'_lambo_miring',gull:'_lambo_gullwing',swan:'_lambo_swan',bfly:'_lambo_butterfly',slide:'_lambo_geser',rscis:'_lambo_engselbelakang'}[lbOpts().style]||'_lambo';name=n.replace(/_uvfix\.dff$/,r.note.includes('Tidak ada perubahan UV')?sf+'.dff':'_uvfix'+sf+'.dff')}
+   const sf=std?'_standar':{tilt:'_lambo_miring',gull:'_lambo_gullwing',swan:'_lambo_swan',bfly:'_lambo_butterfly',suicide:'_lambo_suicide',rscis:'_lambo_engselbelakang'}[lbOpts().style]||'_lambo';name=n.replace(/_uvfix\.dff$/,r.note.includes('Tidak ada perubahan UV')?sf+'.dff':'_uvfix'+sf+'.dff')}
   else r.note+='\nPintu Lambo: tidak ada pintu yang perlu diubah'+(L.skipped.length?' ('+L.skipped.map(x=>x.name+': '+x.reason).join('; ')+')':'')}
  return[r,name]}
 $('lbOn').onchange=()=>{};$('lbHinge').onchange=$('lbFlip').onchange=$('lbStyle').onchange=()=>{lbRefresh();rebuildDoors()};
 $('lbTilt').oninput=()=>{$('lbTiltV').textContent=$('lbTilt').value;lbRefresh();rebuildDoors()};
-$('lbRad').oninput=()=>{$('lbRadV').textContent=$('lbRad').value;lbRefresh();rebuildDoors()};
 $('lbRake').oninput=()=>{$('lbRakeV').textContent=$('lbRake').value;lbRefresh();rebuildDoors()};
-{const _sc=$('lbStyle').onchange;$('lbStyle').onchange=()=>{const d={tilt:20,swan:35,bfly:25,rscis:15}[$('lbStyle').value];if(d!==undefined){$('lbTilt').value=d;$('lbTiltV').textContent=d}if($('lbStyle').value==='bfly'){$('lbRake').value=30;$('lbRakeV').textContent=30}_sc()}}
+{const _sc=$('lbStyle').onchange;$('lbStyle').onchange=()=>{const d={tilt:20,swan:35,bfly:25,rscis:15,suicide:0}[$('lbStyle').value];if(d!==undefined){$('lbTilt').value=d;$('lbTiltV').textContent=d}if($('lbStyle').value==='bfly'){$('lbRake').value=30;$('lbRakeV').textContent=30}_sc()}}
 $('doorAng').oninput=()=>{doorAng=+$('doorAng').value;rebuildDoors()};
 // ---- Unduh semua (bertahap, layar dijaga menyala) ----
 let allBusy=false,wl=null;
@@ -1067,6 +1105,17 @@ function setNav(m){navMode=m;for(const[k,v]of[['mZoom','zoom'],['mPan','pan'],['
 $('mZoom').onclick=()=>setNav('zoom');$('mPan').onclick=()=>setNav('pan');$('mOrb').onclick=()=>setNav('orb');$('mFit').onclick=()=>fit();
 if(typeof document.querySelectorAll==='function'){const tb=[...document.querySelectorAll('#tabs button')],pg=[...document.querySelectorAll('.page')];
  tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.toggle('on',x===b));pg.forEach(p=>p.classList.toggle('on',p.dataset.page===b.dataset.tab));if(b.dataset.tab==='uv')drawUV();stat('Tab '+b.textContent)})}
+// ---- kunci / buka kunci: UI ----
+const lkpw=()=>$('lkPw').value,lkl=t=>$('lkLog').textContent=t;let ulMode='load';
+async function lkMaybe(files){if(!$('lkAuto')||!$('lkAuto').checked||!lkpw())return files;return Promise.all(files.map(async f=>/\.dff$/i.test(f.name)&&f.data instanceof Uint8Array?{name:f.name+'.lock',data:await lkLock(f.data,f.name,lkpw())}:f))}
+async function lkDo(bytes,name){const pw=lkpw();if($('lkPw2').value&&$('lkPw2').value!==pw)throw new Error('Password dan "ulangi password" tidak sama');if(!$('lkPw2').value)throw new Error('Isi "ulangi password" untuk memastikan tidak salah ketik');
+ lkl('Mengunci\u2026 (beberapa detik)');await new Promise(r=>setTimeout(r,30));const L=await lkLock(bytes,name,pw);await saveFiles([{name:name+'.lock',data:L}],name.replace(/\.[^.]+$/,'')+'_terkunci');lkl(`Terkunci: ${name}.lock (${Math.round(L.length/1024)} KB). Simpan password Anda.`)}
+$('bLkCur').onclick=async()=>{try{if(!model||!dffSrc)throw new Error('Impor file DFF dulu');const[r,n]=expD();await lkDo(r.bytes,n)}catch(e){lkl('GAGAL: '+e.message)}};
+$('bLkFile').onclick=()=>$('lkIn').click();
+$('lkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await lkDo(new Uint8Array(await f.arrayBuffer()),f.name)}catch(er){lkl('GAGAL: '+er.message)}e.target.value=''};
+$('bUlk').onclick=()=>{ulMode='load';$('ulIn').click()};$('bUlkSave').onclick=()=>{ulMode='save';$('ulIn').click()};
+$('ulIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{lkl('Membuka kunci\u2026');await new Promise(r=>setTimeout(r,30));const d=await lkUnlock(new Uint8Array(await f.arrayBuffer()),lkpw());
+  if(ulMode==='save'){await saveFiles([{name:d.name,data:d.data}]);lkl('Terbuka & disimpan: '+d.name)}else if(/\.dff$/i.test(d.name)){loadDff(d.data,d.name);lkl('Terbuka & dimuat ke editor: '+d.name)}else{await saveFiles([{name:d.name,data:d.data}]);lkl('Terbuka (bukan DFF) & disimpan: '+d.name)}}catch(er){lkl('GAGAL: '+er.message)}e.target.value=''};
 const uvl=s=>$('uvlog').textContent=s;
 $('tplClean').onchange=$('tplOuter').onchange=$('tplCtr').onchange=()=>{if(model)$('bTpl').click()};
 $('bTpl').onclick=()=>{uvl('Memproses\u2026 (model besar bisa beberapa detik)');setTimeout(()=>{try{uvl(buildTemplate())}catch(e){uvl('GAGAL: '+e.message)}},30)};

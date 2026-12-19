@@ -1,30 +1,31 @@
-# GTA SA Model Studio 2.5
+# GTA SA Model Studio 2.6
 
-APK Android berbasis Capacitor. Antarmuka dan alat aplikasi berada di `www/index.html`.
+Android app built with Capacitor. The complete model editor and its UI are in `www/index.html`.
 
-## Fitur
+## Features
 
-- Impor model OBJ/DFF, MTL, dan gambar tekstur dengan pratinjau 3D.
-- Pengaturan model/material, orbit, pan, dan zoom.
-- Perbaikan UV dan pembuatan template.
-- Pengaturan serta pratinjau pintu Lambo, kap mesin, dan bagasi.
-- Ekspor DFF/TXD/OBJ/PNG dan paket ZIP, termasuk YTD/TXD dan RPF/YFT.
-- Penyimpanan hasil melalui menu Share Android.
+- Import OBJ/DFF, MTL, and image textures with a 3D preview.
+- Model/material controls, orbit, pan, and zoom.
+- UV repair and template generation.
+- Seven door configurations, plus bonnet and boot editing.
+- Export DFF/TXD/OBJ/PNG/ZIP; convert YTD/RPF assets.
+- Password-protect and unlock DFF files.
+- Share or save exports with Android's share sheet.
 
-## Mengunduh APK
+## Download
 
-Buka **Releases** dan unduh `GTASA-Model-Studio-v2.5.0.apk`. APK dibangun sebagai debug build dan berjalan dalam orientasi landscape.
+Download `GTASA-Model-Studio-v2.6.0.apk` from GitHub Releases. This debug build is configured for landscape orientation.
 
-## Build lokal
+## Local build
 
-Gunakan Node.js 20 dan JDK 17:
+Requires Node.js 20 and JDK 17:
 
 ```sh
-npm install
+npm ci
 npx cap add android
 npx cap sync android
 cd android
 ./gradlew assembleDebug --no-daemon
 ```
 
-GitHub Actions membangun APK untuk setiap tag `v*` dan melampirkannya pada GitHub Release.
+GitHub Actions builds the APK for each `v*` tag and attaches it to the GitHub Release.
