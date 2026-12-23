@@ -2,6 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="theme-color" content="#05060d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GTA SA Model Studio</title>
+<meta name="claude:search" content="GTA SA Model Studio adalah tool konversi dan edit mod kendaraan GTA San Andreas. Pengguna mengimpor DFF atau OBJ, membuat template UV, mengubah pintu jadi Lambo, mengonversi YTD ke TXD, dan menyimpan hasilnya. Tampilan gelap bergaya neon dengan pratinjau 3D.">
 <style>
 :root{--bg:#05060d;--p:#0c1230;--t:#dfe8ff;--m:#8c9bd0;--a:#00f0ff;--c:#00f0ff;--k:#ff2bd6;--g:#39ff88;--ln:#1d2a66}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -130,11 +131,11 @@ document.addEventListener('click',function(e){
 <div class="page" data-page="uv">
 <div class="pn"><h3>2. PERBAIKI UV</h3>
 <div class="r"><button class="pri" id="bTpl" style="flex:1;min-height:50px">🚗 Buat UV template (_remap &amp; kaca)</button></div>
-<div class="r"><label>Pembersihan garis/titik <select id="tplClean"><option value="0">Ringan</option><option value="1">Sedang</option><option value="2">Kuat</option><option value="3">Maksimal</option><option value="4" selected>Ekstrem (hanya panel body utama)</option></select></label></div>
+<div class="r"><label>Pembersihan garis/titik <select id="tplClean"><option value="0">Ringan</option><option value="1">Sedang</option><option value="2" selected>Kuat</option><option value="3">Maksimal</option><option value="4">Ekstrem (buang bagian kecil)</option></select></label></div>
 <div class="r"><label><input type="checkbox" id="tplCtr" checked> Sisi kiri &amp; kanan menghadap ke tengah (atap dekat tampak atas, bagian depan sama-sama ke kiri)</label></div>
 <div class="r"><label><input type="checkbox" id="tplOuter" checked> Hanya bagian luar body &amp; kaca (buang interior, mesin, kolong)</label></div>
 <div class="r"><button class="pri" id="bTplObj" style="flex:1;min-height:46px">⬇ Simpan OBJ template</button></div>
-<div class="r"><button class="pri" id="bTplPng" style="flex:1;min-height:46px">⬇ Simpan PNG template UV 4096×4096</button></div>
+<div class="r"><button class="pri" id="bTplPng" style="flex:1;min-height:46px">⬇ Simpan PNG template UV 4096×4096 (body + kaca)</button></div>
 <div class="r"><label><input type="checkbox" id="tplFlip"> Balik depan↔belakang</label></div>
 <div class="r"><button id="bUvF" style="flex:1">Perbaikan umum (hanya _remap &amp; kaca)</button></div>
 <div class="r"><label>Tingkat <select id="uvlv"><option value="0">Ringan (aman)</option><option value="1" selected>Sedang</option><option value="2">Kuat (buat ulang semua yang bermasalah)</option></select></label><button id="bUvA">Analisis</button><button id="bUvR">Reset</button></div>
@@ -165,7 +166,12 @@ document.addEventListener('click',function(e){
 <div class="r"><button class="pri" id="eD">Simpan DFF</button><button class="pri" id="eT">Simpan TXD</button><button class="pri" id="eB">Keduanya</button></div></div>
 </div>
 <div class="page" data-page="lock">
-<div class="pn"><h3>🔒 KUNCI / BUKA KUNCI DFF</h3>
+<div class="pn"><h3>🎮 KUNCI DFF GAME (tetap format .dff)</h3>
+<div class="r"><button class="pri" id="bGU">🔓 Buka kunci DFF</button><button id="bGL">🔒 Kunci file DFF…</button></div>
+<div class="r"><button id="bGC" style="flex:1">🔒 Kunci hasil editan saat ini</button></div>
+<input id="guIn" type="file" accept=".dff" hidden><input id="glIn" type="file" accept=".dff" hidden>
+<div id="gLog" style="font-size:12.5px;color:var(--m);white-space:pre-wrap">Untuk DFF yang dikunci agar tidak bisa dibuka di editor. Tanpa password. Gunakan pada file milik sendiri atau yang sudah diizinkan pembuatnya.</div></div>
+<div class="pn"><h3>🔒 KUNCI DENGAN PASSWORD (.lock)</h3>
 <div class="r"><label style="flex:1">Password <input id="lkPw" type="password" autocomplete="off" placeholder="minimal 4 karakter" style="width:100%"></label></div>
 <div class="r"><label style="flex:1">Ulangi password (saat mengunci) <input id="lkPw2" type="password" autocomplete="off" style="width:100%"></label></div>
 <div class="r"><label><input type="checkbox" id="lkAuto"> Kunci otomatis setiap DFF yang disimpan</label></div>
@@ -692,6 +698,41 @@ function tplPrep(Plist,pass,cl,ex){const B={};ex=ex||{};
  return{s,V,rows,cls,stray,hid,unf,XE}}
 function tplApply(L,li,P,dx){const R=new Float32Array(P.length*6);
  const fw=Object.values(L.V)[0]||{x:.5,y:.5,w:0,h:0};P.forEach((t,i)=>{const v=L.cls[li][i],sy=L.stray[li][i],w=L.V[v]||{a0:0,b0:0,f:0,x:fw.x+fw.w/2,y:fw.y+fw.h/2,w:0,h:0},cl=(u,vv)=>[Math.min(w.x+w.w,Math.max(w.x,u)),Math.min(w.y+w.h,Math.max(w.y,vv))];let f0=null;t.forEach((p,k)=>{const q=tplQ(v,p,L.unf?L.unf[li][i]:0,L.XE);let u=(q[0]-w.a0)*w.f+w.x,vv=(q[1]-w.b0)*w.f+w.y;if(sy){u=fw.x+fw.w/2;vv=fw.y+fw.h/2}R[i*6+k*2]=u;R[i*6+k*2+1]=dx?vv:1-vv})});return R}
+// ---- template bersih: tidak membuang segitiga satu per satu (anti bolong) ----
+function tplClean(Plist,o){const glass=o.glass,kind=Plist.map((L,li)=>/wing|fender|mudguard/i.test((o.names||[])[li]||'')?'wing':'');
+ const T=[];Plist.forEach((L,li)=>L.forEach((t,i)=>{const n=tplNormal(t),c=[0,1,2].map(k=>(t[0][k]+t[1][k]+t[2][k])/3),x=cross3(sub3(t[1],t[0]),sub3(t[2],t[0]));T.push({li,i,t,n,c,A:Math.hypot(...x)/2,adj:[]})}));
+ if(!T.length)throw new Error('Tidak ada segitiga');
+ const ys=T.map(q=>q.c[1]),ymin=ys.reduce((a,b)=>Math.min(a,b)),ymax=ys.reduce((a,b)=>Math.max(a,b)),yc=(ymin+ymax)/2;
+ for(const q of T){const[ax,ay,az]=q.n.map(Math.abs),side=q.c[0]>=0?'sr':'sl';
+  if(glass)q.v=ax>Math.max(ay,az)?side:'top';
+  else if(az>=0.75)q.v=q.n[2]>=0?'top':'bot';else if(ax>=ay)q.v=side;else q.v=q.c[1]>=yc?'fr':'rr';
+  if(kind[q.li]==='wing'&&q.v==='top')q.v=side,q.unf=1}
+ const E=new Map(),key=p=>p.map(v=>Math.round(v*500)).join();
+ T.forEach((q,id)=>{const K=q.t.map(key);for(let k=0;k<3;k++){const a=K[k],b=K[(k+1)%3],e=a<b?a+'|'+b:b+'|'+a,l=E.get(e);if(l){for(const j of l){q.adj.push(j);T[j].adj.push(id)}l.push(id)}else E.set(e,[id])}});
+ const islands=()=>{const seen=new Uint8Array(T.length),out=[];for(let s=0;s<T.length;s++){if(seen[s])continue;seen[s]=1;const m=[s];for(let h=0;h<m.length;h++)for(const j of T[m[h]].adj)if(!seen[j]&&T[j].v===T[s].v){seen[j]=1;m.push(j)}out.push({m,A:m.reduce((a,j)=>a+T[j].A,0)})}return out};
+ const total=T.reduce((a,q)=>a+q.A,0)||1;
+ // tambal: potongan kecil digabung ke tampak tetangga sehingga tidak meninggalkan lubang
+ for(let pass=0;pass<4;pass++){let ch=0;for(const I of islands().sort((a,b)=>a.A-b.A)){if(I.A>0.008*total&&I.m.length>30)continue;const cnt={},own=T[I.m[0]].v;for(const j of I.m)for(const k of T[j].adj)if(T[k].v!==own)cnt[T[k].v]=(cnt[T[k].v]||0)+1;
+   const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(best){for(const j of I.m){T[j].v=best;T[j].unf=0}ch++}}if(!ch)break}
+ // buang hanya potongan UTUH: tersembunyi, kolong, atau serpihan lepas
+ const vis=!glass&&o.outer?tplZ(Plist,o.occ||null,0.02):null,minA=[0,0.0005,0.0015,0.003,0.006][o.level===undefined?2:o.level]*total;
+ for(const I of islands()){const v=T[I.m[0]].v;let drop=I.A<minA||(!glass&&o.outer&&v==='bot');
+  if(!drop&&vis){let a=0;for(const j of I.m){const q=T[j];if(vis(q.li,q.i,q.unf?'top':v))a+=q.A}drop=a<0.25*I.A}
+  if(drop)for(const j of I.m)T[j].drop=1}
+ const cls=Plist.map(L=>new Array(L.length)),stray=Plist.map(L=>new Uint8Array(L.length)),unf=Plist.map(L=>new Uint8Array(L.length));
+ T.forEach(q=>{cls[q.li][q.i]=q.v;stray[q.li][q.i]=q.drop?1:0;unf[q.li][q.i]=q.unf||0});
+ const NB=80,bw=((ymax-ymin)||1)/NB,xb=new Array(NB).fill(0);for(const q of T)if(!q.drop&&(q.v==='sr'||q.v==='sl')){const k=Math.min(NB-1,Math.max(0,Math.floor((q.c[1]-ymin)/bw)));xb[k]=Math.max(xb[k],Math.abs(q.c[0]))}
+ const XE={y0:ymin,bw,b:xb},B={};
+ for(const q of T){if(q.drop)continue;const b=B[q.v]||(B[q.v]={a0:1e9,a1:-1e9,b0:1e9,b1:-1e9});for(const p of q.t){const u=tplQ(q.v,p,q.unf,XE);b.a0=Math.min(b.a0,u[0]);b.a1=Math.max(b.a1,u[0]);b.b0=Math.min(b.b0,u[1]);b.b1=Math.max(b.b1,u[1])}}
+ const rows=(glass?[['sr'],['top'],['sl']]:[['fr','rr'],['sr'],['top'],['sl']]).map(r=>r.filter(v=>B[v])).filter(r=>r.length);
+ if(!rows.length)throw new Error('Semua bagian tersaring; turunkan tingkat pembersihan');
+ const g=0.03,m=0.015,W=v=>B[v].a1-B[v].a0+1e-6,H=v=>B[v].b1-B[v].b0+1e-6;let sc=1e9,sumH=0;
+ for(const r of rows){sc=Math.min(sc,(1-2*m-(r.length-1)*g)/r.reduce((a,v)=>a+W(v),0));sumH+=Math.max(...r.map(H))}
+ sc=Math.min(sc,(1-2*m-(rows.length-1)*g)/sumH);const V={};let y=(1-sumH*sc-(rows.length-1)*g)/2;
+ for(const r of rows){let x=(1-r.reduce((a,v)=>a+W(v)*sc,0)-(r.length-1)*g)/2;const rh=Math.max(...r.map(H))*sc;
+  for(const v of r){V[v]={a0:B[v].a0,b0:B[v].b0,x,y:y+(rh-H(v)*sc)/2,f:sc,w:W(v)*sc,h:H(v)*sc};x+=W(v)*sc+g}y+=rh+g}
+ return{V,rows,cls,stray,unf,XE}}
+const GLASS_RE=/(_winstick|_winds|_windows?)$/i;
 // smart unwrap: pecah jadi pulau, proyeksikan, susun tanpa tumpang tindih. P: [[p0,p1,p2],...]
 function smartUV(P,dx){const n=P.length,N=[],Ar=new Float64Array(n);
  for(let i=0;i<n;i++){const x=cross3(sub3(P[i][1],P[i][0]),sub3(P[i][2],P[i][0])),l=Math.hypot(x[0],x[1],x[2]);Ar[i]=l/2;N.push(l>1e-20?[x[0]/l,x[1]/l,x[2]/l]:[0,0,1])}
@@ -828,7 +869,53 @@ async function lkUnlock(u8,pw){if(!lkIsLocked(u8))throw new Error('Bukan file te
  if(it<1000||it>5e6)throw new Error('Header file terkunci rusak');const key=await lkKey(pw||'',salt,it);let plain;
  try{plain=new Uint8Array(await c.subtle.decrypt({name:'AES-GCM',iv,additionalData:u8.slice(0,37)},key,u8.slice(37)))}catch(e){throw new Error('Password salah atau file rusak')}
  const nl=(plain[0]<<8)|plain[1];return{name:new TextDecoder().decode(plain.subarray(2,2+nl)),data:plain.slice(2+nl)}}
-if(typeof module!=='undefined')module.exports={lkLock,lkUnlock,lkIsLocked,dffPanel,dffLambo,parseOBJ,parseMTL,buildDFF,buildTXD,clean,zip,zipBlob,rpfList,ytdToTextures,inflateJS,uvDiag,uvPlan,uvCompute,smartUV,dffParse,dffWrite,tplPrep,tplApply,tplView,tplClassify,TPL_RE};
+// ---- Kunci DFF kompatibel game: ukuran chunk dipalsukan + struct frame kembar ----
+const GL_BOX=new Set([16,14,26,15,20,8,7,6,3]),GL_VER=new Set([0x1803FFFF,0x18000000,0x1003FFFF,0x0C02FFFF,0x0800FFFF,0x310]);
+// membaca DFF dari isinya, bukan dari angka ukuran (yang bisa dipalsukan pengunci)
+function glParse(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),n=u8.length,g=o=>dv.getUint32(o,true);let faked=0,decoys=0,pos=12;
+ const at=()=>pos+12<=n&&GL_VER.has(g(pos+8))?g(pos):-1,bad=()=>{throw new Error('Jenis kunci ini tidak dikenali (posisi '+pos+')')};
+ const leaf=()=>{if(at()<0)bad();const t=g(pos),s=g(pos+4),v=g(pos+8);
+  const c=[s,s-0x01000000,s-0x01010000].filter(x=>x>=0&&pos+12+x<=n);let size=c.find(x=>{const e=pos+12+x;return e===n||(e+12<=n&&GL_VER.has(g(e+8)))});
+  if(size===undefined)size=c[0];if(size===undefined&&t===3){let p=pos+12;while(p+12<=n&&GL_VER.has(g(p+8))&&g(p)>=0x1F&&p+12+g(p+4)<=n)p+=12+g(p+4);size=p-pos-12}
+  if(size===undefined)bad();if(size!==s)faked++;const node={t,v,data:u8.subarray(pos+12,pos+12+size)};pos+=12+size;return node};
+ const open=t=>{if(at()!==t)bad();const node={t,v:g(pos+8),kids:[],declared:g(pos+4),start:pos};pos+=12;return node};
+ const close=x=>{if(x.declared!==pos-x.start-12)faked++;return x};
+ const take=(x,t)=>{if(at()!==t)bad();const k=leaf();x.kids.push(k);return k};
+ const skipTwin=x=>{while(at()===1){leaf();decoys++}};
+ const num=k=>new DataView(k.data.buffer,k.data.byteOffset).getUint32(0,true);
+ const texture=()=>{const x=open(6);take(x,1);take(x,2);take(x,2);skipTwin(x);take(x,3);return close(x)};
+ const material=()=>{const x=open(7);take(x,1);skipTwin(x);if(at()===6)x.kids.push(texture());skipTwin(x);take(x,3);return close(x)};
+ const matlist=()=>{const x=open(8),c=num(take(x,1));skipTwin(x);for(let i=0;i<c&&at()===7;i++){x.kids.push(material());if(i<c-1)skipTwin(x)}return close(x)};
+ const geometry=()=>{const x=open(15);take(x,1);skipTwin(x);x.kids.push(matlist());skipTwin(x);take(x,3);return close(x)};
+ if(n<24||g(0)!==16||!GL_VER.has(g(8)))throw new Error('Bukan file DFF');
+ const root={t:16,v:g(8),kids:[]},head=take(root,1),ver=head.v,natom=num(head);skipTwin(root);
+ {const x=open(14),st=[],ex=[];while(at()===1||at()===3)(at()===1?st:ex).push(leaf());if(!st.length)bad();
+  // salinan asli = yang matriks induknya masih utuh
+  const sound=k=>{const d=new DataView(k.data.buffer,k.data.byteOffset),f=i=>d.getFloat32(4+i*4,true);return[0,3,6].every(a=>Math.abs(Math.hypot(f(a),f(a+1),f(a+2))-1)<0.01)};
+  const real=[...st].reverse().find(sound)||st[st.length-1];decoys+=st.length-1;const nf=num(real);while(ex.length>nf){const i=ex.findIndex(e=>{const d=new DataView(e.data.buffer,e.data.byteOffset,e.data.byteLength);let o=0,c=0;while(o+12<=e.data.length){if(d.getUint32(o,true)===0x253F2FE)c++;o+=12+d.getUint32(o+4,true)}return c>1});ex.splice(i<0?ex.length-1:i,1);decoys++}x.kids=[real,...ex];x.declared=x.declared;root.kids.push(x);const end=pos;if(x.declared!==end-x.start-12)faked++}
+ {const x=open(26),c=num(take(x,1));skipTwin(x);for(let i=0;i<c;i++){x.kids.push(geometry());skipTwin(x)}root.kids.push(close(x))}
+ for(let i=0;i<natom;i++){const x=open(20);take(x,1);skipTwin(x);take(x,3);const e=pos;if(x.declared!==e-x.start-12&&at()!==1)faked++;skipTwin(x);root.kids.push(x)}
+ while(at()===18||at()===5||at()===1){if(at()===1){leaf();decoys++}else root.kids.push(leaf())}
+ take(root,3);skipTwin(root);
+ if(g(4)!==pos-12)faked++;
+ return{root,ver,faked,extra:decoys,tail:n-pos,end:pos,locked:faked>0||decoys>0||root.v!==ver}}
+const glBytes=(n,ver)=>ckv(n.t,n.kids?cat(...n.kids.map(k=>glBytes(k,ver))):n.data,n.v===0x18000000?ver:n.v);
+function glTex(u8,delta){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),g=o=>dv.getUint32(o,true);let n=0;
+ for(let o=0;o+28<=u8.length;o++){if(u8[o]!==6||g(o)!==6||!GL_VER.has(g(o+8))||g(o+12)!==1||g(o+16)!==4||g(o+20)!==g(o+8))continue;const s=g(o+4);if((delta<0)===(s>=0x01000000)){dv.setUint32(o+4,s+delta,true);n++}}return n}
+function dffUnlockGame(u8){const r=glParse(u8);if(!r.locked)throw new Error('DFF ini tidak terkunci');const fl=r.root.kids.find(k=>k.t===14);
+ const data=glBytes(r.root,r.ver),nt=glTex(data,-0x01000000);const gl=r.root.kids.find(k=>k.t===26),style=gl&&new DataView(u8.buffer,u8.byteOffset).getUint32(4,true)+12===gl.start?'B':'A';return{data,style,faked:r.faked+nt,extra:r.extra,tail:r.tail}}
+function dffLockB(u8){const r=glParse(u8);if(r.locked)throw new Error('DFF ini sudah terkunci');const fl=r.root.kids.find(k=>k.t===14),gl=r.root.kids.find(k=>k.t===26);if(!fl||!gl)throw new Error('Struktur DFF tidak lengkap');
+ const names=['door_lf','door_rf','door_lb','door_rb','bonnet','boot','windscreen','wheel_rf'].map(x=>ckv(0x253F2FE,ascii(x+'_dummy\0'),r.ver));fl.kids.push({t:3,v:r.ver,data:cat(...names)});
+ const out=glBytes(r.root,r.ver),dv=new DataView(out.buffer);let o=12;while(o+12<=out.length&&dv.getUint32(o,true)!==26)o+=12+dv.getUint32(o+4,true);
+ dv.setUint32(4,o-12,true);dv.setUint32(8,0x18000000,true);const f=12+12+dv.getUint32(16,true);dv.setUint32(f+4,out.length-f-12,true);return out}
+function dffLockGame(u8,style){if(style==='B')return dffLockB(u8);const r=glParse(u8);if(r.locked)throw new Error('DFF ini sudah terkunci');const fl=r.root.kids.find(k=>k.t===14),st=fl&&fl.kids.find(k=>k.t===1);if(!st)throw new Error('Daftar frame tidak ditemukan');
+ const bad=st.data.slice(),bv=new DataView(bad.buffer);for(let i=0;i<bv.getUint32(0,true);i++)if(bv.getInt32(4+i*56+48,true)<0){for(const[q,v]of[[16,0x01010100],[20,1],[32,0x01010101],[36,1]])bv.setUint32(4+i*56+q,v,true)}
+ fl.kids[fl.kids.indexOf(st)]={...st,data:bad};fl.kids.push(st);
+ r.root.kids.filter(k=>k.t===20).filter((a,i)=>i===0||i===2).forEach(a=>a.kids.push(a.kids.find(k=>k.t===1)));
+ const gl=r.root.kids.find(k=>k.t===26);if(gl)gl.kids.push(gl.kids.find(k=>k.t===1));const out=glBytes(r.root,r.ver),dv=new DataView(out.buffer),add=(o,x)=>dv.setUint32(o+4,dv.getUint32(o+4,true)+x,true);
+ const walk=(n,o,top)=>{if(!n.kids)return;let p=o+12;for(const k of n.kids){const size=dv.getUint32(p+4,true);walk(k,p);if(n.t===8&&k.t===1&&size===12)add(p,0x01000000);if(k.t===14){add(p,0x01010000);dv.setUint32(p+8,0x18000000,true)}p+=12+size}};
+ walk(r.root,0);add(12,0x01000000);add(0,0x01000000);dv.setUint32(8,0x18000000,true);glTex(out,0x01000000);return out}
+if(typeof module!=='undefined')module.exports={dffLockGame,dffUnlockGame,tplClean,tplApply,lkLock,lkUnlock,lkIsLocked,dffPanel,dffLambo,parseOBJ,parseMTL,buildDFF,buildTXD,clean,zip,zipBlob,rpfList,ytdToTextures,inflateJS,uvDiag,uvPlan,uvCompute,smartUV,dffParse,dffWrite,tplPrep,tplApply,tplView,tplClassify,TPL_RE};
 // ===================== ANTARMUKA + PRATINJAU WEBGL =====================
 if(typeof document!=='undefined'){(()=>{
 const $=id=>document.getElementById(id);let model=null,groups=[],imgs={},mtlInfo={},gl,prog,bufs=[],cam={y:-0.8,p:0.5,d:5,t:[0,0,0]},texCache={};
@@ -961,8 +1048,8 @@ function expDff0(){const edits=new Map();
  const r=dffWrite(dffSrc.b,dffSrc.D,edits);
  return[{bytes:r.bytes,verts:model.V.length,tris:[...model.groups.values()].reduce((a,t)=>a+t.length,0),
   note:edits.size?`\nGeometri diubah: ${r.patched} hanya UV, ${r.rebuilt} disusun ulang (titik dipecah per pulau UV)`+(r.split.length?`\n${r.split.length} geometri terlalu besar sehingga dipisah jadi 2 bagian pada frame yang sama; ${r.ren} entri material yang tidak dipakai di salinan diganti namanya (akhiran _cN) agar tidak kembar; salinan geometri memakai frame baru bernama unik: ${r.fnames.join(', ')}`:'')+(r.warn.length?'\nCatatan: '+r.warn.join('; '):''):'\nTidak ada perubahan UV (file sama seperti asli)'},clean(dffSrc.name,40)+'_uvfix.dff']}
-function fillUvSel(){const s=$('uvsel'),cur=s.value;s.innerHTML=groups.map((g,i)=>`<option value="${i}">${esc(g.name)}</option>`).join('')+'<option value="tpl">★ Template gabungan</option>';if(cur==='tpl'||(cur!==''&&+cur<groups.length))s.value=cur}
-function drawUV(){const c=$('uvc');if(!c||!model||!groups.length)return;if($('uvsel').value==='tpl'){drawTpl(c,c.width,false);return}const g=groups[+$('uvsel').value||0];if(!g||!model.groups.has(g.name))return;
+function fillUvSel(){const s=$('uvsel'),cur=s.value;s.innerHTML=groups.map((g,i)=>`<option value="${i}">${esc(g.name)}</option>`).join('')+'<option value="tpl">★ Template body</option><option value="tplg">★ Template kaca</option>';if(cur==='tpl'||cur==='tplg'||(cur!==''&&+cur<groups.length))s.value=cur}
+function drawUV(){const c=$('uvc');if(!c||!model||!groups.length)return;const sv=$('uvsel').value;if(sv==='tpl'||sv==='tplg'){drawTpl(c,c.width,false,sv==='tplg');return}const g=groups[+$('uvsel').value||0];if(!g||!model.groups.has(g.name))return;
  const x=c.getContext('2d'),S=c.width,k=S/1.5,o=.25;x.fillStyle='#000';x.fillRect(0,0,S,S);x.strokeStyle='#4aa3ff';x.lineWidth=2;x.strokeRect(o*k,o*k,k,k);
  const T=model.groups.get(g.name),nw=$('uvw').value=='new'&&g.uvT,step=Math.max(1,Math.floor(T.length/40000)),ok=[],bad=[];
  const pt=(i,q)=>{if(nw)return[g.uvT[i*6+q*2],g.uvT[i*6+q*2+1]];const t=T[i][q],w=t[1]>=0&&t[1]<model.VT.length?model.VT[t[1]]:null;return w||[NaN,NaN]};
@@ -1000,24 +1087,26 @@ function tplWeld(L,Pl,Rs,dx){const G=1024,RM=60,ER=2,vp=(R,i,k)=>dx?R[i*6+k*2+1]
     if(ov<=0.25*LB.length){const R=Rs[it.li];for(const i of it.tris)for(let k=0;k<3;k++){R[i*6+k*2]+=tx/G;sv(R,i,k,vp(R,i,k)+ty/G)}moved++;for(const k of LB){const x=k%G+tx,y=(k-k%G)/G+ty;if(x>=0&&y>=0&&x<G&&y<G)F[y*G+x]=1}continue}}
    for(const k of LB)F[k]=1}}
  return moved}
-function buildTemplate(){if(!model)throw new Error('Impor OBJ atau DFF dulu');const tg=groups.filter(isTpl);
- if(!tg.length)throw new Error('Tidak ada material berakhiran _remap, _winstick, _winds atau _windows.\nMaterial yang ada:\n'+groups.map(g=>'\u2022 '+g.name).join('\n'));
- const pf=tplPos(),Pl=tg.map(g=>model.groups.get(g.name).map(tri=>tri.map(t=>pf(model.V[t[0]]))));TPL_CTR=$('tplCtr').checked;const outer=$('tplOuter').checked;let occ=null;if(outer){const oth=groups.filter(g=>!isTpl(g)),cnt=oth.reduce((a,g)=>a+model.groups.get(g.name).length,0);occ=new Float32Array(cnt*9);let o=0;for(const g of oth)for(const tri of model.groups.get(g.name))for(let k=0;k<3;k++){const p=pf(model.V[tri[k][0]]);occ[o++]=p[0];occ[o++]=p[1];occ[o++]=p[2]}}
- const L=tplPrep(Pl,undefined,+$('tplClean').value,{occ,outer,names:tg.map(g=>g.name),tex:tg.map(g=>g.texname||'')}),nh=L.hid.reduce((a,x)=>a+x.reduce((b,y)=>b+y,0),0),ns=L.stray.reduce((a,x)=>a+x.reduce((b,y)=>b+y,0),0);
- groups.forEach(g=>{g.uvm='';g.uvT=null});tg.forEach((g,i)=>{g.uvm='tpl';g.uvT=tplApply(L,i,Pl[i],!!dffSrc)});const nw=tplWeld(L,Pl,tg.map(g=>g.uvT),!!dffSrc);
+const isGlass=g=>GLASS_RE.test((g.texname||'').trim())||GLASS_RE.test((g.name||'').trim());
+const tplGroups=glass=>groups.filter(g=>g.uvm==='tpl'&&g.uvT&&!!g.glass===glass);
+function buildTemplate(){if(!model)throw new Error('Impor OBJ atau DFF dulu');const all=groups.filter(isTpl);
+ if(!all.length)throw new Error('Tidak ada material berakhiran _remap, _winstick, _winds atau _windows.\nMaterial yang ada:\n'+groups.map(g=>'• '+g.name).join('\n'));
+ const pf=tplPos(),tris=g=>model.groups.get(g.name).map(tri=>tri.map(t=>pf(model.V[t[0]])));TPL_CTR=$('tplCtr').checked;const outer=$('tplOuter').checked,oth=groups.filter(g=>!isTpl(g));
+ const occ=new Float32Array(oth.reduce((a,g)=>a+model.groups.get(g.name).length,0)*9);let o=0;for(const g of oth)for(const t of tris(g))for(const p of t){occ[o++]=p[0];occ[o++]=p[1];occ[o++]=p[2]}
+ groups.forEach(g=>{g.uvm='';g.uvT=null});const out=[];
+ for(const glass of[false,true]){const tg=all.filter(g=>isGlass(g)===glass);if(!tg.length)continue;const Pl=tg.map(tris),L=tplClean(Pl,{glass,outer,occ,level:+$('tplClean').value,names:tg.map(g=>g.name)});
+  tg.forEach((g,i)=>{g.uvm='tpl';g.glass=glass;g.uvT=tplApply(L,i,Pl[i],!!dffSrc)});
+  out.push((glass?'KACA':'BODY')+': '+tg.length+' material, '+L.stray.reduce((a,x)=>a+x.reduce((b,y)=>b+y,0),0)+' segitiga tersembunyi/serpihan dikeluarkan')}
  rebuild();$('uvsel').value='tpl';drawUV();
- return `UV template dibuat untuk ${tg.length} material:\n`+tg.map(g=>'\u2022 '+g.name).join('\n')+`\n\nMaterial lain (${groups.length-tg.length}) tidak diubah.\nPulau UV yang terpisah celah disambung ke body utama: ${nw}.\nDikeluarkan dari template: ${ns} segitiga (bagian dalam/mesin/kolong: ${nh}; sisanya garis/titik nyasar).\nTampak: ${L.rows.map(r=>r.join('+')).join(' / ')}  (fr=depan, rr=belakang, sr/sl=sisi, top=atas, bot=bawah)\nJika depan-belakang terbalik, centang "Balik depan\u2194belakang" lalu ketuk lagi. Simpan DFF untuk menerapkan.`}
-function drawTplPng(x,S){const tg=groups.filter(g=>g.uvm==='tpl'&&g.uvT),P=(g,i,q)=>[g.uvT[i*6+q*2]*S,(dffSrc?g.uvT[i*6+q*2+1]:1-g.uvT[i*6+q*2+1])*S],deg=(U,i)=>U[i*6]===U[i*6+2]&&U[i*6+1]===U[i*6+3]&&U[i*6]===U[i*6+4];
- x.fillStyle='#e4e4e4';x.beginPath();for(const g of tg){const n=g.uvT.length/6;for(let i=0;i<n;i++){if(deg(g.uvT,i))continue;for(let q=0;q<3;q++){const p=P(g,i,q);q?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.closePath()}}x.fill();
- x.lineJoin='round';x.strokeStyle='#000';x.lineWidth=Math.max(2,S/1000);x.beginPath();
- const K=(p)=>Math.round(p[0])*(S+2)+Math.round(p[1]),E=new Map(),seg=[];
- for(const g of tg){const n=g.uvT.length/6;for(let i=0;i<n;i++){if(deg(g.uvT,i))continue;const a=[0,1,2].map(q=>P(g,i,q));for(let q=0;q<3;q++){const p=a[q],r=a[(q+1)%3];x.moveTo(p[0],p[1]);x.lineTo(r[0],r[1]);const ka=K(p),kb=K(r),ek=ka<kb?ka*17000000+kb:kb*17000000+ka;E.set(ek,(E.get(ek)||0)+1);seg.push(ek,p[0],p[1],r[0],r[1])}}}
- x.stroke();x.lineWidth=Math.max(4,S/600);x.beginPath();for(let k=0;k<seg.length;k+=5)if(E.get(seg[k])===1){x.moveTo(seg[k+1],seg[k+2]);x.lineTo(seg[k+3],seg[k+4])}x.stroke()}
-function drawTpl(c,S,white){const x=c.getContext('2d');x.fillStyle=white?'#fff':'#000';x.fillRect(0,0,S,S);if(!white){x.strokeStyle='#4aa3ff';x.lineWidth=2;x.strokeRect(1,1,S-2,S-2)}if(white){drawTplPng(x,S);return}
- x.strokeStyle=white?'rgba(0,0,0,.85)':'rgba(255,255,255,.75)';x.lineWidth=white?Math.max(1,S/2400):1;x.beginPath();
- for(const g of groups){if(g.uvm!=='tpl'||!g.uvT)continue;const n=g.uvT.length/6,step=Math.max(1,Math.floor(n/(white?400000:40000)));
-  for(let i=0;i<n;i+=step){const U=g.uvT;if(U[i*6]===U[i*6+2]&&U[i*6+1]===U[i*6+3]&&U[i*6]===U[i*6+4])continue;for(let q=0;q<3;q++){const X=g.uvT[i*6+q*2]*S,Y=(dffSrc?g.uvT[i*6+q*2+1]:1-g.uvT[i*6+q*2+1])*S;q?x.lineTo(X,Y):x.moveTo(X,Y)}x.closePath()}}
+ return 'UV template dibuat.\n'+out.join('\n')+'\nBody dan kaca punya gambar template masing-masing. Simpan DFF untuk menerapkan.'}
+function drawTpl(c,S,white,glass){const x=c.getContext('2d');x.fillStyle=white?'#fff':'#000';x.fillRect(0,0,S,S);
+ x.strokeStyle=white?'#000':'rgba(255,255,255,.8)';x.lineWidth=white?Math.max(1,S/3200):1;x.lineCap='round';x.beginPath();const seen=new Set(),q=white?1:2;
+ for(const g of tplGroups(!!glass)){const U=g.uvT;for(let i=0;i<U.length;i+=6){if(U[i]===U[i+2]&&U[i+1]===U[i+3]&&U[i]===U[i+4])continue;
+   const P=[0,1,2].map(k=>[U[i+k*2]*S,(dffSrc?U[i+k*2+1]:1-U[i+k*2+1])*S]);
+   for(let k=0;k<3;k++){const a=P[k],b=P[(k+1)%3],ka=Math.round(a[0]/q)+','+Math.round(a[1]/q),kb=Math.round(b[0]/q)+','+Math.round(b[1]/q);if(ka===kb)continue;const e=ka<kb?ka+';'+kb:kb+';'+ka;if(seen.has(e))continue;seen.add(e);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}}}
  x.stroke()}
+async function tplPngs(base){const out=[];for(const glass of[false,true]){if(!tplGroups(glass).length)continue;let bl=null,S=0;for(const z of[4096,2048]){S=z;const c=document.createElement('canvas');c.width=c.height=z;if(!c.getContext('2d'))continue;drawTpl(c,z,true,glass);bl=await new Promise(r=>c.toBlob(r,'image/png'));if(bl)break}
+  if(!bl)throw new Error('perangkat tidak bisa membuat PNG');out.push({name:base+(glass?'_kaca_':'_body_')+S+'.png',data:new Uint8Array(await bl.arrayBuffer())})}return out}
 async function savePng(name,u8){if(window.claude){try{const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:new Blob([u8],{type:'image/png'})});return}}catch(e){}}await saveFiles([{name,data:u8}],name.replace(/\.png$/,''))}
 // ---- pintu Lambo: UI ----
 let lbPlan=null,doorAng=0;
@@ -1055,14 +1144,28 @@ const tick=()=>new Promise(r=>setTimeout(r,25));
 async function wakeOn(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}}
 function wakeOff(){try{wl&&wl.release()}catch(e){}wl=null}
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(allBusy&&document.visibilityState==='visible')wakeOn()});
-function tplObjText(){const tg=groups.filter(g=>g.uvm==='tpl'&&g.uvT);if(!tg.length)return null;
- let s='# GTA SA Model Studio - hanya material template UV\n',vb=1,tb=1,oi=0;
- for(const g of tg){const T=model.groups.get(g.name),vm=new Map(),vl=[],tl=[],fl=[];
-  T.forEach((tri,i)=>{const f=[];for(let q=0;q<3;q++){const vi=tri[q][0];let k=vm.get(vi);if(k===undefined){k=vl.length;vm.set(vi,k);vl.push(model.V[vi])}
-   tl.push([g.uvT[i*6+q*2],dffSrc?1-g.uvT[i*6+q*2+1]:g.uvT[i*6+q*2+1]]);f.push((vb+k)+'/'+(tb+tl.length-1))}fl.push('f '+f.join(' '))});
-  const nm=(g.texname||g.name).replace(/[^\w.-]/g,'_')+'_'+(++oi);
-  s+='o '+nm+'\n'+vl.map(p=>'v '+p[0].toFixed(5)+' '+p[1].toFixed(5)+' '+p[2].toFixed(5)).join('\n')+'\n'+tl.map(p=>'vt '+p[0].toFixed(6)+' '+p[1].toFixed(6)).join('\n')+'\nusemtl '+nm+'\n'+fl.join('\n')+'\n';vb+=vl.length;tb+=tl.length}
- return s}
+// OBJ+MTL+tekstur siap pakai (susunan seperti ekspor ZModeler): body dan kaca terpisah
+function tplObjSet(base,glass){const tg=tplGroups(glass);if(!tg.length)return null;
+ const file=base+(glass?'_kaca':'_body'),tex=base+(glass?'_kaca':'_remap')+'.bmp',mats=new Map(),V=[],VT=[],VN=[],seen=new Map();
+ const P=v=>dffSrc?[v[0],v[2],v[1]]:v;
+ for(const g of tg){const nm=(g.texname||(glass?'kaca':'remap')).replace(/[^\w.-]/g,'_');let F=mats.get(nm);if(!F)mats.set(nm,F=[]);
+  model.groups.get(g.name).forEach((tri,i)=>{const f=[];for(let q=0;q<3;q++){const vi=tri[q][0],u=g.uvT[i*6+q*2],v=dffSrc?1-g.uvT[i*6+q*2+1]:g.uvT[i*6+q*2+1],key=g.name+'|'+vi+'|'+u.toFixed(6)+'|'+v.toFixed(6);let k=seen.get(key);
+     if(k===undefined){k=V.length;seen.set(key,k);V.push(P(model.V[vi]));VT.push([u,v]);VN.push([0,0,0])}f.push(k)}
+   if(dffSrc)f.reverse();const n=cross3(sub3(V[f[1]],V[f[0]]),sub3(V[f[2]],V[f[0]]));for(const k of f)for(let c=0;c<3;c++)VN[k][c]+=n[c];F.push(f)})}
+ const L=['# GTA SA Model Studio','mtllib '+file+'.mtl',''];
+ for(const p of V)L.push('v '+p[0].toFixed(6)+' '+p[1].toFixed(6)+' '+p[2].toFixed(6));
+ for(const p of VT)L.push('vt '+p[0].toFixed(6)+' '+p[1].toFixed(6));
+ for(const n of VN){const l=Math.hypot(...n);L.push('vn '+(l?n.map(x=>(x/l).toFixed(6)).join(' '):'0 1 0'))}
+ L.push('o '+file);let mtl='# GTA SA Model Studio\n';
+ for(const[nm,F]of mats){L.push('usemtl '+nm);for(const f of F)L.push('f '+f.map(k=>(k+1)+'/'+(k+1)+'/'+(k+1)).join(' '));
+  mtl+='\nnewmtl '+nm+'\nKa 0.20 0.20 0.20\nKd 1.00 1.00 1.00\nKs 1.00 1.00 1.00\nillum 4\nmap_Kd '+tex+'\n'}
+ return{file,tex,obj:L.join('\n')+'\n',mtl}}
+function bmp24(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,row=(w*3+3)&~3,out=new Uint8Array(54+row*h),v=new DataView(out.buffer);
+ out[0]=66;out[1]=77;v.setUint32(2,out.length,true);v.setUint32(10,54,true);v.setUint32(14,40,true);v.setInt32(18,w,true);v.setInt32(22,h,true);v.setUint16(26,1,true);v.setUint16(28,24,true);v.setUint32(34,row*h,true);
+ for(let y=0;y<h;y++){let o=54+(h-1-y)*row;for(let x=0;x<w;x++){const i=(y*w+x)*4;out[o++]=d[i+2];out[o++]=d[i+1];out[o++]=d[i]}}return out}
+function tplObjFiles(base){const out=[],enc=new TextEncoder();for(const glass of[false,true]){const s=tplObjSet(base,glass);if(!s)continue;
+  const c=document.createElement('canvas');c.width=c.height=1024;drawTpl(c,1024,true,glass);
+  out.push({name:s.file+'.obj',data:enc.encode(s.obj)},{name:s.file+'.mtl',data:enc.encode(s.mtl)},{name:s.tex,data:bmp24(c)})}return out}
 async function exportAll(){if(allBusy)return;const L=$('allLog'),P=$('allP'),out=[],rep=[];allBusy=true;await wakeOn();
  try{if(!model)throw new Error('Impor OBJ atau DFF dulu');const base=clean(dffSrc?dffSrc.name:$('fn').value,40),steps=[];
   const step=async(name,fn)=>{L.textContent='Memproses: '+name+'\u2026\n'+rep.join('\n');await tick();try{const r=await fn();if(r)rep.push('\u2714 '+name+(r===true?'':': '+r))}catch(e){rep.push('\u2718 '+name+': '+e.message)}P.value=Math.min(100,P.value+(100/6));await tick()};
@@ -1071,9 +1174,8 @@ async function exportAll(){if(allBusy)return;const L=$('allLog'),P=$('allP'),out
   await step('DFF'+(dffSrc&&$('lbOn').checked?' + pintu Lambo':''),()=>{const[r,n]=expD();out.push({name:n,data:r.bytes});return n+' ('+Math.round(r.bytes.length/1024)+' KB)'+(r.note||'').replace(/\n/g,' ')});
   if($('allTxd').checked)await step('TXD',()=>{const names=groups.filter(g=>g.on&&g.tex&&imgs[g.tex]);if(!names.length)return'dilewati (tidak ada tekstur gambar dimuat)';const[t,n]=expT();out.push({name:n,data:t});return n});
   const haveTpl=groups.some(g=>g.uvm==='tpl'&&g.uvT);
-  if($('allPng').checked&&haveTpl)await step('PNG template',async()=>{let S=4096,bl=null;for(const z of[4096,2048]){S=z;const c=document.createElement('canvas');c.width=c.height=S;if(!c.getContext('2d'))continue;drawTpl(c,S,true);bl=await new Promise(r=>c.toBlob(r,'image/png'));if(bl)break}
-   if(!bl)throw new Error('perangkat tidak bisa membuat PNG');out.push({name:base+'_template_'+S+'.png',data:new Uint8Array(await bl.arrayBuffer())});return S+'\u00D7'+S});
-  if($('allObj').checked&&haveTpl)await step('OBJ template',()=>{const t=tplObjText();if(!t)return'dilewati';out.push({name:base+'_template.obj',data:new TextEncoder().encode(t)});return true});
+  if($('allPng').checked&&haveTpl)await step('PNG template',async()=>{const f=await tplPngs(base);out.push(...f);return f.map(x=>x.name).join(', ')});
+  if($('allObj').checked&&haveTpl)await step('OBJ template (body & kaca)',()=>{const f=tplObjFiles(base);if(!f.length)return'dilewati';out.push(...f);return f.map(x=>x.name).join(', ')});
   out.push({name:'LAPORAN.txt',data:new TextEncoder().encode('GTA SA Model Studio - laporan\n\n'+rep.join('\n')+'\n')});
   await step('Mengemas ZIP & menyimpan',async()=>{await saveFiles(out,base+'_hasil_lengkap');return out.length+' file'});P.value=100;
   L.textContent='Selesai.\n'+rep.join('\n')+(window.claude?'\n(ZIP: ekstrak dulu, lalu ganti isi ke GTA SA)':'');
@@ -1116,21 +1218,23 @@ $('lkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await lk
 $('bUlk').onclick=()=>{ulMode='load';$('ulIn').click()};$('bUlkSave').onclick=()=>{ulMode='save';$('ulIn').click()};
 $('ulIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{lkl('Membuka kunci\u2026');await new Promise(r=>setTimeout(r,30));const d=await lkUnlock(new Uint8Array(await f.arrayBuffer()),lkpw());
   if(ulMode==='save'){await saveFiles([{name:d.name,data:d.data}]);lkl('Terbuka & disimpan: '+d.name)}else if(/\.dff$/i.test(d.name)){loadDff(d.data,d.name);lkl('Terbuka & dimuat ke editor: '+d.name)}else{await saveFiles([{name:d.name,data:d.data}]);lkl('Terbuka (bukan DFF) & disimpan: '+d.name)}}catch(er){lkl('GAGAL: '+er.message)}e.target.value=''};
+const stem=n=>n.replace(/\.dff$/i,'').replace(/(_unlock|_locked)+$/i,''),seenStyle={};
+const keepStyle=(n,v)=>{seenStyle[stem(n)]=v;try{localStorage.setItem('gk:'+stem(n),v)}catch(e){}};
+const styleFor=n=>{let v=seenStyle[stem(n)];try{v=v||localStorage.getItem('gk:'+stem(n))}catch(e){}return v||'A'};
+const gl_=t=>$('gLog').textContent=t,gName=(n,x)=>n.replace(/\.dff$/i,'')+x+'.dff';
+$('bGU').onclick=()=>$('guIn').click();$('bGL').onclick=()=>$('glIn').click();
+$('guIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{gl_('Membuka kunci…');await tick();const r=dffUnlockGame(new Uint8Array(await f.arrayBuffer())),n=gName(f.name,'_unlock');keepStyle(f.name,r.style);
+  let note='';try{loadDff(r.data,n);note=' Model juga sudah dimuat ke editor.'}catch(er){note=' Tidak bisa dimuat ke editor: '+er.message}
+  await saveFiles([{name:n,data:r.data}]);gl_('Terbuka: '+n+' ('+r.faked+' ukuran chunk diperbaiki).'+note)}catch(er){gl_('GAGAL: '+er.message)}};
+$('glIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=gName(f.name,'_locked');await saveFiles([{name:n,data:dffLockGame(new Uint8Array(await f.arrayBuffer()),styleFor(f.name))}]);gl_('Terkunci: '+n+'. Simpan juga file aslinya.')}catch(er){gl_('GAGAL: '+er.message)}};
+$('bGC').onclick=async()=>{try{if(!model||!dffSrc)throw new Error('Impor file DFF dulu');const[r,x]=expD(),n=gName(x,'_locked');await saveFiles([{name:n,data:dffLockGame(r.bytes,styleFor(x))}]);gl_('Terkunci: '+n)}catch(er){gl_('GAGAL: '+er.message)}};
 const uvl=s=>$('uvlog').textContent=s;
 $('tplClean').onchange=$('tplOuter').onchange=$('tplCtr').onchange=()=>{if(model)$('bTpl').click()};
 $('bTpl').onclick=()=>{uvl('Memproses\u2026 (model besar bisa beberapa detik)');setTimeout(()=>{try{uvl(buildTemplate())}catch(e){uvl('GAGAL: '+e.message)}},30)};
-$('bTplPng').onclick=async()=>{try{if(!groups.some(g=>g.uvm==='tpl'))uvl(buildTemplate());const c=document.createElement('canvas');c.width=c.height=4096;drawTpl(c,4096,true);
-  const bl=await new Promise(r=>c.toBlob(r,'image/png'));await savePng(clean(dffSrc?dffSrc.name:$('fn').value,40)+'_template.png',new Uint8Array(await bl.arrayBuffer()));uvl('Gambar template 4096\u00D74096 disimpan.')}catch(e){uvl('GAGAL: '+e.message)}};
-$('bTplObj').onclick=async()=>{try{if(!groups.some(g=>g.uvm==='tpl'))uvl(buildTemplate());
- const tg=groups.filter(g=>g.uvm==='tpl'&&g.uvT);if(!tg.length)throw new Error('Tidak ada material template');
- let s='# GTA SA Model Studio - hanya material template UV\n',vb=1,tb=1,oi=0;
- for(const g of tg){const T=model.groups.get(g.name),vm=new Map(),vl=[],tl=[],fl=[];
-  T.forEach((tri,i)=>{const f=[];for(let q=0;q<3;q++){const vi=tri[q][0];let k=vm.get(vi);if(k===undefined){k=vl.length;vm.set(vi,k);vl.push(model.V[vi])}
-   tl.push([g.uvT[i*6+q*2],dffSrc?1-g.uvT[i*6+q*2+1]:g.uvT[i*6+q*2+1]]);f.push((vb+k)+'/'+(tb+tl.length-1))}fl.push('f '+f.join(' '))});
-  const nm=(g.texname||g.name).replace(/[^\w.-]/g,'_')+'_'+(++oi);
-  s+='o '+nm+'\n'+vl.map(p=>'v '+p[0].toFixed(5)+' '+p[1].toFixed(5)+' '+p[2].toFixed(5)).join('\n')+'\n'+tl.map(p=>'vt '+p[0].toFixed(6)+' '+p[1].toFixed(6)).join('\n')+'\nusemtl '+nm+'\n'+fl.join('\n')+'\n';vb+=vl.length;tb+=tl.length}
- const nm=clean(dffSrc?dffSrc.name:$('fn').value,40)+'_template';
- await saveFiles([{name:nm+'.obj',data:new TextEncoder().encode(s)}],nm);uvl(`OBJ template disimpan (dalam ZIP): ${tg.length} material, hanya yang ada di template UV.`)}catch(e){uvl('GAGAL: '+e.message)}};
+$('bTplPng').onclick=async()=>{try{if(!groups.some(g=>g.uvm==='tpl'))uvl(buildTemplate());const base=clean(dffSrc?dffSrc.name:$('fn').value,40)+'_template',f=await tplPngs(base);
+  await saveFiles(f,base);uvl('Disimpan: '+f.map(x=>x.name).join(', '))}catch(e){uvl('GAGAL: '+e.message)}};
+$('bTplObj').onclick=async()=>{try{if(!groups.some(g=>g.uvm==='tpl'))uvl(buildTemplate());const nm=clean(dffSrc?dffSrc.name:$('fn').value,30),f=tplObjFiles(nm);if(!f.length)throw new Error('Tidak ada material template');
+ await saveFiles(f,nm+'_obj');uvl('Disimpan (dalam ZIP): '+f.map(x=>x.name).join(', ')+'\nEkstrak semua ke satu folder agar tekstur ikut terbaca.')}catch(e){uvl('GAGAL: '+e.message)}};
 const lv=()=>+$('uvlv').value;
 $('bUvA').onclick=()=>{if(!model)return uvl('Impor OBJ atau DFF dulu');uvl(groups.filter(isTpl).map(g=>{const d=uvPlan(model,g.name,lv()),pc=q=>Math.round(q*100)+'%';return `${g.name}: ${d.n} segitiga \u2014 tanpa UV ${d.miss}, NaN ${d.bad}, degenerat ${d.deg}, melar ${pc(d.stretch)}, tumpang tindih ${pc(d.overlap)}, di luar 0\u20131 ${d.out}\n  \u2192 ${d.why}`}).join('\n'))};
 $('bUvF').onclick=()=>{if(!model)return uvl('Impor OBJ atau DFF dulu');uvl('Memperbaiki\u2026');setTimeout(()=>{try{let n=0;groups.forEach(g=>{if(!isTpl(g)){g.uvm='';g.uvT=null}});const rows=groups.filter(isTpl).map(g=>{const d=uvPlan(model,g.name,lv());g.uvm=d.mode;applyUV(g);if(d.mode)n++;return `\u2022 ${g.name}: ${d.why}`});rebuild();const f=groups.findIndex(g=>g.uvm);if(f>=0){$('uvsel').value=f;$('uvw').value='new'}drawUV();
