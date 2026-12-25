@@ -1,4 +1,4 @@
-# GTA SA Model Studio 2.7
+# GTA SA Model Studio 2.8
 
 Android app built with Capacitor. The complete model editor and its UI are in `www/index.html`.
 
@@ -14,11 +14,11 @@ Android app built with Capacitor. The complete model editor and its UI are in `w
 
 ## Download
 
-Download `GTASA-Model-Studio-v2.7.0.apk` from GitHub Releases. This debug build is configured for landscape orientation.
+Download `GTASA-Model-Studio-v2.8.0.apk` from GitHub Releases. This debug build targets Android 17 (API 37) and is configured for landscape orientation.
 
 ## Local build
 
-Requires Node.js 20 and JDK 17:
+Requires Node.js 24, JDK 21, and Android SDK platform 37:
 
 ```sh
 npm ci
@@ -28,4 +28,4 @@ cd android
 ./gradlew assembleDebug --no-daemon
 ```
 
-GitHub Actions builds the APK for each `v*` tag and attaches it to the GitHub Release.
+The WebGL viewport caps its device-pixel ratio and coalesces redraws to the display refresh rate to reduce GPU load and stutter. GitHub Actions builds the APK for each `v*` tag and attaches it to the GitHub Release.

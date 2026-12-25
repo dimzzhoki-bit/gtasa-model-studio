@@ -937,7 +937,7 @@ $('fIn').onchange=async e=>{try{let objT=null,objN='',dffB=null,dffN='';imgs={};
 function renderMats(){$('mats').innerHTML=groups.map((g,i)=>`<div class="mat"><label><input type="checkbox" data-i="${i}" data-k="on" ${g.on?'checked':''}> <b>${g.name}</b></label>
  <div class="r"><select data-i="${i}" data-k="tex"><option value="">(tanpa tekstur)</option>${Object.keys(imgs).map(k=>`<option ${k==g.tex?'selected':''}>${k}</option>`).join('')}</select><select data-i="${i}" data-k="uvm">${[['','UV asli'],['fixbad','Perbaiki UV rusak'],['gen','Buat ulang UV'],['shift','Geser ke 0–1'],['wrap','Ulang ke 0–1'],['fu','Balik U'],['fv','Balik V']].map(o=>`<option value="${o[0]}" ${o[0]==g.uvm?'selected':''}>${o[1]}</option>`).join('')}</select></div></div>`).join('');
  $('mats').querySelectorAll('[data-i]').forEach(el=>el.onchange=()=>{const g=groups[+el.dataset.i];g[el.dataset.k]=el.dataset.k=='on'?el.checked:el.value;if(el.dataset.k=='uvm')applyUV(g);rebuild()})}
-function ensureGL(){if(gl)return;gl=$('cv').getContext('webgl')||$('cv').getContext('experimental-webgl');if(!gl){log('WebGL tidak tersedia di perangkat ini');return}
+function ensureGL(){if(gl)return;const opts={alpha:false,antialias:false,powerPreference:'high-performance'};gl=$('cv').getContext('webgl',opts)||$('cv').getContext('experimental-webgl',opts);if(!gl){log('WebGL tidak tersedia di perangkat ini');return}
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};prog=gl.createProgram();
  gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec3 p,n;attribute vec2 t;uniform mat4 VP,V;varying vec3 vn;varying vec2 vt;void main(){vn=mat3(V)*n;vt=t;gl_Position=VP*vec4(p,1.);}'));
  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vn;varying vec2 vt;uniform vec3 c;uniform float ut;uniform sampler2D s;void main(){float l=.35+.65*abs(dot(normalize(vn),normalize(vec3(.3,.5,.8))));vec4 k=ut>.5?texture2D(s,vt):vec4(1.);gl_FragColor=vec4(c*k.rgb*l,1.);}'));
@@ -958,7 +958,9 @@ function rebuild(){renderMats();fillUvSel();if(!model)return;ensureGL();if(!gl){
  bb=[mn,mx];draw();drawUV();hudUpdate()}
 function fit(){const[mn,mx]=bb;cam.t=mn.map((m,i)=>(m+mx[i])/2);cam.d=Math.max(.001,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]))*1.1;draw()}
 const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
-function draw(){if(!gl)return;const cv=$('cv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth*dpr|0,H=cv.clientHeight*dpr|0;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
+let drawQueued=false;
+function draw(){if(drawQueued)return;drawQueued=true;requestAnimationFrame(()=>{drawQueued=false;drawNow()})}
+function drawNow(){if(!gl)return;const cv=$('cv'),dpr=Math.min(window.devicePixelRatio||1,1.5),W=cv.clientWidth*dpr|0,H=cv.clientHeight*dpr|0;if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
  gl.viewport(0,0,W,H);gl.clearColor(.02,.03,.07,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  const e=[cam.t[0]+cam.d*Math.cos(cam.p)*Math.cos(cam.y),cam.t[1]+cam.d*Math.cos(cam.p)*Math.sin(cam.y),cam.t[2]+cam.d*Math.sin(cam.p)],t=cam.t;
  let f=[t[0]-e[0],t[1]-e[1],t[2]-e[2]];let l=Math.hypot(...f);f=f.map(v=>v/l);let s=[f[1]*1-f[2]*0,f[2]*0-f[0]*1,0];l=Math.hypot(...s)||1;s=s.map(v=>v/l);
