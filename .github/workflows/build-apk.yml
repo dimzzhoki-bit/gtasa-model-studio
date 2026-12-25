@@ -32,8 +32,8 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android 17 SDK
-        run: sdkmanager "platforms;android-37"
+      - name: Install Android 17 preview SDK
+        run: sdkmanager --channel=3 "platforms;android-37"
 
       - name: Install dependencies
         run: npm ci
