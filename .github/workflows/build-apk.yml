@@ -69,6 +69,21 @@ jobs:
               )
               if count != 1:
                   raise SystemExit(f"Could not configure {key} for Android 17")
+          androidx_versions = {
+              "androidxActivityVersion": "1.12.0",
+              "androidxAppCompatVersion": "1.7.1",
+              "androidxCoreVersion": "1.17.0",
+              "androidxFragmentVersion": "1.8.9",
+          }
+          for key, version in androidx_versions.items():
+              text, count = re.subn(
+                  rf"({key}\s*=\s*)'[^']+'",
+                  rf"\g<1>'{version}'",
+                  text,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit(f"Could not configure compatible {key}")
           variables.write_text(text)
 
           text = gradle.read_text()
