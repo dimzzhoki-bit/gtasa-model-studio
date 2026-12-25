@@ -32,8 +32,8 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android 17 preview SDK
-        run: sdkmanager --channel=3 "platforms;android-37"
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-36"
 
       - name: Install dependencies
         run: npm ci
@@ -63,7 +63,7 @@ jobs:
           for key in ("compileSdkVersion", "targetSdkVersion"):
               text, count = re.subn(
                   rf"({key}\s*=\s*)\d+",
-                  rf"\g<1>37",
+                  rf"\g<1>36",
                   text,
                   count=1,
               )

@@ -14,11 +14,11 @@ Android app built with Capacitor. The complete model editor and its UI are in `w
 
 ## Download
 
-Download `GTASA-Model-Studio-v2.8.0.apk` from GitHub Releases. This debug build targets Android 17 (API 37) and is configured for landscape orientation.
+Download `GTASA-Model-Studio-v2.8.0.apk` from GitHub Releases. The app is compatible with Android 17 and is configured for landscape orientation. It is built with Android SDK API 36 because API 37 is not currently available from the SDK repository.
 
 ## Local build
 
-Requires Node.js 24, JDK 21, and Android SDK platform 37:
+Requires Node.js 24, JDK 21, and Android SDK platform 36:
 
 ```sh
 npm ci
